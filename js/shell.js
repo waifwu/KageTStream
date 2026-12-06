@@ -1599,7 +1599,9 @@ export class Shell {
       layer.appendChild(body);
       const tabButtons = tabs.map((t, i) => {
         const b = mkBtn('fc-tab', t.label, { role: 'tab', 'aria-selected': 'false' });
-        b.addEventListener('click', () => show(i));
+        // (a tab the mouse or a finger chose does not keep the focus, as with the bar's buttons below:
+        // with it there, Left and Right would go from tab to tab and no longer move the chart)
+        b.addEventListener('click', (e) => { show(i); if (e.detail > 0) b.blur(); });
         tabBar.appendChild(b);
         return b;
       });
@@ -1633,6 +1635,8 @@ export class Shell {
         tabButtons.forEach((b, k) => {
           b.classList.toggle('on', k === index);
           b.setAttribute('aria-selected', k === index ? 'true' : 'false');
+          // the Tab key comes to the tab that is shown; Left and Right go on from it to the others
+          b.tabIndex = k === index ? 0 : -1;
         });
         body.innerHTML = '';
         ctl.items.length = 0;
@@ -1852,6 +1856,9 @@ export class Shell {
         const minZ = Math.min(fitZ, 1), maxZ = Math.max(document.documentElement.classList.contains('phone') ? 3.6 : 1.9, minZ);
         let z = Math.min(0.92, Math.max(minZ, 0.92)), tx = 0, ty = 0;
         let selected = null;
+        // the card that is up was put up by the page as it opened (on where the story is), not by the
+        // reader: Esc then leaves the page at once, as it does with no card, and does not close that first
+        let ownCard = false;
         let zoomReadout = null;
         let drawMiniViewport = null;
         let syncBandPills = null;
@@ -2371,16 +2378,20 @@ export class Shell {
           }
           // links between the day and the dreams it opens (including Dream #2's 2-of-4 threshold)
           const links = [];
+          // (a dream is named here only once it is open or read, as its own tab names it: a scene
+          // not yet read, or one that only counts towards a dream, would give its title away)
+          const dreamName = (ti, key) => (seenOf[ti].get(key) || (tabs[ti].open && tabs[ti].open.has(key))
+            ? tr(tabs[ti].chart.byId.get(key).name) : DOTS);
           if (index === 0 && (seen || prefs.hints)) {
             for (const key of n.opens || []) {
               const ti = tabs.findIndex((x, k) => k > 0 && x.chart.byId.has(key));
-              if (ti > 0) links.push([tr('opens a dream'), tr(tabs[ti].chart.byId.get(key).name), ti, key]);
+              if (ti > 0) links.push([tr('opens a dream'), dreamName(ti, key), ti, key]);
             }
             for (const req of n.opensNeed || []) {
               const ti = tabs.findIndex((x, k) => k > 0 && x.chart.byId.has(req.dream));
               if (ti > 0) {
                 const nowTxt = opts.value ? tr(' (now ' + opts.value(req.var) + ')') : '';
-                links.push([tr('counts toward a dream') + nowTxt, tr(tabs[ti].chart.byId.get(req.dream).name), ti, req.dream]);
+                links.push([tr('counts toward a dream') + nowTxt, dreamName(ti, req.dream), ti, req.dream]);
               }
             }
           }
@@ -2425,6 +2436,7 @@ export class Shell {
         };
 
         const select = (id, panTo = false) => {
+          ownCard = false;
           if (selected && nodeEls.get(selected)) nodeEls.get(selected).classList.remove('sel');
           const wasOpen = !!selected;
           selected = id && nodeEls.has(id) ? id : null;
@@ -2757,13 +2769,24 @@ export class Shell {
           const active = document.activeElement;
           const inInput = active && active.tagName === 'INPUT';
           const inToolbar = active && active.closest && !!active.closest('[role="toolbar"]');
+          const inTabs = active && active.closest && !!active.closest('[role="tablist"]');
           if (inInput) return active === searchIn && searchKey(native || e) ? true : 'pass';
           if (e.key === 'Escape') {
             if (showKey) { setKeyOpen(false); return true; }
-            if (selected) { select(null); return true; }
+            if (selected && !ownCard) { select(null); return true; }
             return false;
           }
           if (e.key === 'Tab') return 'pass';
+          // On a tab, Left and Right show the chart beside it, and Home and End the first and the
+          // last. (The Tab key itself, which once went from chart to chart, now goes from one part
+          // of the page to the next, as it does everywhere else.)
+          if (inTabs && (e.key === 'ArrowLeft' || e.key === 'ArrowRight' || e.key === 'Home' || e.key === 'End')) {
+            const n = tabs.length;
+            const k = e.key === 'Home' ? 0 : e.key === 'End' ? n - 1 : (index + (e.key === 'ArrowRight' ? 1 : n - 1)) % n;
+            if (k !== index) show(k);
+            tabButtons[k].focus();
+            return true;
+          }
           // in the bar, Left, Right, Home and End go from one button to another: by the browser's own
           // doing where it has that, and by the bar's otherwise
           if (inToolbar && (e.key === 'ArrowLeft' || e.key === 'ArrowRight' || e.key === 'Home' || e.key === 'End')) {
@@ -2804,6 +2827,7 @@ export class Shell {
           if (target) {
             select(target.id, false);
             centre(target, Math.max(minZ, 0.92));
+            ownCard = !(focus && nodeEls.has(focus));
           } else {
             fit();
           }

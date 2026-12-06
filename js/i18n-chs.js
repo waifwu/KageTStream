@@ -92,7 +92,7 @@ export const CHS = {
   'Show or jump to unread scenes just ahead': '高亮或跳转到前方的未读场景',
   'All reached scenes have been read.': '所有已到达的场景均已阅读。',
   'Key': '图例', 'Show or hide the chart key': '显示或隐藏图例', 'Close': '关闭',
-  'Read scene': '已读场景', 'Unread scene': '未读场景',
+  'Read scene': '已读场景', 'Unread scene': '未读场景', 'Open, not yet read': '已解锁，未读',
   'Turn in the road (flag check)': '分岔路口（条件判定）',
   'Branch by flags': '按条件分支', 'Day can end here': '本轮可能在此结束',
   'Opens a dream': '解锁梦境', 'Opens guest art': '解锁特邀插画',

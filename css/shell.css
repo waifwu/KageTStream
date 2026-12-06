@@ -344,7 +344,7 @@ input[type="range"]::-moz-range-thumb { width: 17px; height: 17px; border: 0; bo
 .fc-elbl rect { fill: rgba(250, 246, 246, .92); stroke: rgba(92, 102, 140, .36); stroke-width: 1; }
 .fc-elbl text { font: italic 11.5px var(--serif); fill: var(--ink); }
 .zoom-in .fc-elbl, .fc-elbl.show { opacity: 1; }
-.routing .zoom-in .fc-elbl:not(.show) { opacity: .16; }
+.routing.zoom-in .fc-elbl:not(.show) { opacity: .16; }
 
 /* Nodes */
 .fc-n { cursor: pointer; }
