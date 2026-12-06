@@ -1,7 +1,7 @@
 {
   "name": "kagetsu-tohya-desktop",
   "productName": "Kagetsu Tohya",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "description": "Kagetsu Tohya, the browser port, as a desktop program",
   "author": "Kagetsu Tohya browser port",
   "private": true,
@@ -76,7 +76,8 @@
       "pt-BR",
       "es",
       "es-419",
-      "zh-CN"
+      "zh-CN",
+      "ru"
     ],
     "win": {
       "icon": "build/icon-win.png",
