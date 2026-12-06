@@ -622,7 +622,7 @@ export class UI {
   }
 
   // ------------------------------------------------------------------ flowchart
-  async flowchart() {
+  async flowchart(restore = null) {
     const e = this.engine;
     const { shell } = this.host;
     if (!this.charts) {
@@ -681,11 +681,13 @@ export class UI {
       tabs.push({ label: s.label, note: s.note, chart: s.chart, seen: read, open, current: null, fog: false });
     }
     const prefs = this.host.flowPrefs;
-    const r = await shell.flowchart(tabs, { canReplay: true, value: flag, prefs, savePrefs: this.host.saveFlowPrefs, unlocked: all });
+    const r = await shell.flowchart(tabs, {
+      canReplay: true, value: flag, prefs, savePrefs: this.host.saveFlowPrefs, unlocked: all, restore,
+    });
     if (r && r.replay) {
       // (a story with a block of its own, the special story, plays that block, credits and all)
       await this.replay(r.play || r.replay, r.first);
-      return this.flowchart();
+      return this.flowchart(r.state || null);
     }
   }
 }

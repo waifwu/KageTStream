@@ -45,7 +45,8 @@ function sceneNames(src) {
   const out = new Map();
   const re = /^[ \t]*\*(s\d+)\b[^\n]*\n(?:(?![ \t]*\*)[^\n]*\n){0,10}?[ \t\u3000;]*ここは_?、「(.*?)_?」のシーンです/gm;
   for (const m of src.matchAll(re)) {
-    const title = m[2].replace(/_/g, '');
+    const title = m[2].replace(/_/g, '').trim();
+    if (!title || /^[a-z0-9_ ]+$/i.test(title)) continue;     // skip stray script commands (s1: "monocro off")
     const cut = title.indexOf('・');
     out.set(m[1].toLowerCase(), cut > 0 && cut <= 8 ? { zone: title.slice(0, cut), name: title.slice(cut + 1) } : { zone: '', name: title });
   }
@@ -68,15 +69,15 @@ function sceneNamesChinese(src) {
   }
   return out;
 }
-// The same in the Portuguese and Spanish scripts, which ask as the English one does: Essa cena é
-// "Mansão - Manhã - …", Esta escena es "Mansión - Mañana - …". The place is what comes before the
-// first dash or colon, as the English titles are split.
-const SCENE_IS = { pt: 'Essa cena é', es: 'Esta escena es' };
+// The same in the Portuguese, Spanish and Russian scripts, which ask as the English one does: Essa cena é
+// "Mansão - Manhã - …", Esta escena es "Mansión - Mañana - …", Это сцена "Школа - Утро.". The place is what
+// comes before the first dash or colon, as the English titles are split.
+const SCENE_IS = { pt: 'Essa cena é', es: 'Esta escena es', ru: 'Эт[ао]\\s+сцена(?:\\s+называется)?(?:\\s*[-–—:])?' };
 function sceneNamesLatin(src, lead) {
   const out = new Map();
-  const re = new RegExp('^[ \\t]*\\*(s\\d+)\\b[^\\n]*\\n(?:(?![ \\t]*\\*)[^\\n]*\\n){0,10}?[^\\n]*?' + lead + '\\s*["“]([^\\n]*)', 'gm');
+  const re = new RegExp('^[ \\t]*\\*(s\\d+)\\b[^\\n]*\\n(?:(?![ \\t]*\\*)[^\\n]*\\n){0,10}?[^\\n]*?' + lead + '\\s*["“«]([^\\n]*)', 'gim');
   for (const m of src.matchAll(re)) {
-    const title = m[2].replace(/["”]\s*$/, '').replace(/\.$/, '').trim();
+    const title = m[2].replace(/["”»]\s*$/, '').replace(/\.$/, '').replace(/\|/g, '…').replace(/\^/g, ' ').trim();
     const cut = /^([\p{L}' ]{3,22}?)\s*(?:-|:|–|—)\s+(.+)$/u.exec(title);
     out.set(m[1].toLowerCase(), cut ? { zone: cut[1].trim(), name: cut[2].trim() } : { zone: '', name: title });
   }

@@ -5,7 +5,7 @@
 // Every screen is a "layer"; openLayer() returns a promise for what was chosen,
 // so the engine can simply await it from wherever it is waiting.
 
-import { parseCond } from './flowchart-model.js';
+import { parseCond, evalCond, reachableRoute, cleanGlyphs } from './flowchart-model.js';
 import { t, when as whenJa } from './i18n.js';
 import { titleX } from './skins.js';
 import { SLOTS, keyOf, keyName, slotsOf, assign, clear, resetBindings, isDefault, bindable, actionLabel, pageKey } from './keys.js';
@@ -571,8 +571,18 @@ export class Shell {
     const ctl = top;
     if (!ctl) return;
     e.stopPropagation();
-    if (ctl.onKey && ctl.onKey(ev)) { e.preventDefault(); return; }
-    if (e.target && e.target.tagName === 'INPUT' && key.startsWith('Arrow')) return;
+    const res = ctl.onKey && ctl.onKey(ev, e);
+    if (res === true) { e.preventDefault(); return; }
+    if (res === 'pass') return;
+    // A slider keeps the arrow keys and leaves every other key to the page it is on. A box that is
+    // typed in keeps them all, and Esc leaves it.
+    if (e.target && e.target.tagName === 'INPUT') {
+      if (e.target.type === 'range') { if (key.startsWith('Arrow')) return; }
+      else {
+        if (key === 'Escape') { e.target.blur(); e.preventDefault(); }
+        return;
+      }
+    }
     switch (key) {
       case 'Escape': case 'Backspace': if (!ctl.sticky) ctl.done(null); break;
       case 'ArrowUp': case 'ArrowLeft': ctl.move(-1); break;
@@ -1402,42 +1412,183 @@ export class Shell {
   // ---------------------------------------------------------------- flowchart
   // tabs: [{ label, note, chart, seen: Set of block ids, open: Set of block ids whose name may be shown,
   //          current: block id, fog: bool }], the first being the day itself.
-  // opts: { canReplay, value(name) -> number, prefs: { all, hints }, savePrefs() }
-  // Resolves to { replay: sceneId } or null.
+  // opts: { canReplay, value(name) -> number, prefs: { all, hints }, savePrefs(), unlocked, restore }
+  // Resolves to { replay: sceneId, play, first, state } or null.
   flowchart(tabs, opts) {
     const NS = 'http://www.w3.org/2000/svg';
-    const svg = (tag, attrs, text) => {
+    // `rawText` is written verbatim (never re-translated — avoids translating wrapped fragments);
+    // pass `tr(...)` explicitly for UI strings like band labels.
+    const svg = (tag, attrs, rawText) => {
       const e = document.createElementNS(NS, tag);
       for (const k in attrs) e.setAttribute(k, attrs[k]);
-      if (text !== undefined) e.textContent = tr(text);
+      if (rawText !== undefined) e.textContent = rawText;
       return e;
     };
-    const wrap = (str, max) => {
-      const out = [];
-      let line = '';
-      // a name without spaces between its words (Japanese) breaks by the letter; a full-width
-      // letter takes the room of about two
-      if (!str.includes(' ') && /[^\x00-\xff]/.test(str)) {
-        const per = Math.floor(max / 2) - 1;
-        for (let i = 0; i < str.length; i += per) out.push(str.slice(i, i + per));
-        if (out.length > 2) { out.length = 2; out[1] = out[1].slice(0, per - 1) + '…'; }
-        return out;
-      }
-      for (const w of str.split(' ')) {
-        if (line && (line + ' ' + w).length > max) { out.push(line); line = w; } else line = line ? line + ' ' + w : w;
-      }
-      if (line) out.push(line);
-      if (out.length > 2) { out.length = 2; out[1] = out[1].slice(0, max - 1).replace(/[ ,.;:]+$/, '') + '…'; }
-      return out;
+    const mkBtn = (cls, text, attrs) => {
+      const b = el('button', cls, text);
+      b.type = 'button';
+      if (attrs) for (const k in attrs) b.setAttribute(k, attrs[k]);
+      return b;
     };
+
+    // Fast cached offscreen canvas text wrapper — wraps to exact pixel width on the first draw,
+    // eliminating the 200+ node rAF getComputedTextLength() layout-thrashing loop and first-frame snap.
+    const measureCanvas = document.createElement('canvas');
+    const mctx = measureCanvas.getContext('2d');
+    const wrapCache = new Map();
+    const wrapFit = (str, maxW, font, maxLines = 2) => {
+      const text = cleanGlyphs(str);
+      const key = font + '\0' + maxW + '\0' + maxLines + '\0' + text;
+      if (wrapCache.has(key)) return wrapCache.get(key);
+      if (!mctx) return [text];
+      mctx.font = font;
+      const fitEllipsis = (s) => {
+        let out = s.replace(/[ ,.;:、。]+$/, '');
+        while (out.length > 1 && mctx.measureText(out + '…').width > maxW) out = out.slice(0, -1).replace(/[ ,.;:、。]+$/, '');
+        return out + '…';
+      };
+      if (maxLines === 1) {
+        const res = [mctx.measureText(text).width <= maxW ? text : fitEllipsis(text)];
+        wrapCache.set(key, res);
+        return res;
+      }
+      // Split into words when spaced Latin; break by character for CJK or single overlong tokens.
+      const tokens = text.includes(' ') ? text.split(' ') : [...text];
+      const joiner = text.includes(' ') ? ' ' : '';
+      const lines = [];
+      let line = '';
+      for (let i = 0; i < tokens.length; i++) {
+        const tok = tokens[i];
+        const cand = line ? line + joiner + tok : tok;
+        if (mctx.measureText(cand).width <= maxW) {
+          line = cand;
+          continue;
+        }
+        if (line) {
+          lines.push(line);
+          if (lines.length === 2) { lines[1] = fitEllipsis(lines[1]); wrapCache.set(key, lines); return lines; }
+          line = '';
+        }
+        // Single token wider than maxW (e.g., long CJK clause or unspaced word): break by char
+        if (mctx.measureText(tok).width > maxW) {
+          let chunk = '';
+          for (const ch of tok) {
+            if (chunk && mctx.measureText(chunk + ch).width > maxW) {
+              lines.push(chunk);
+              if (lines.length === 2) { lines[1] = fitEllipsis(lines[1]); wrapCache.set(key, lines); return lines; }
+              chunk = ch;
+            } else chunk += ch;
+          }
+          line = chunk;
+        } else {
+          line = tok;
+        }
+      }
+      if (line) {
+        if (lines.length >= 2) lines[1] = fitEllipsis(lines[1]);
+        else lines.push(mctx.measureText(line).width > maxW ? fitEllipsis(line) : line);
+      }
+      const res = lines.length ? lines : [''];
+      wrapCache.set(key, res);
+      return res;
+    };
+
+    // Smooth rounded-elbow orthogonal path for Night bus rails and Mansion/Summer collector trunks
+    const orthPath = (rawPts, radius = 8) => {
+      const pts = [];
+      for (const p of rawPts) {
+        const last = pts[pts.length - 1];
+        if (!last || Math.hypot(p[0] - last[0], p[1] - last[1]) > 0.5) pts.push(p);
+      }
+      // Drop redundant collinear points
+      const clean = [];
+      for (let i = 0; i < pts.length; i++) {
+        if (i > 0 && i + 1 < pts.length) {
+          const a = clean[clean.length - 1], b = pts[i], c = pts[i + 1];
+          if ((Math.abs(a[0] - b[0]) < 0.5 && Math.abs(b[0] - c[0]) < 0.5) ||
+              (Math.abs(a[1] - b[1]) < 0.5 && Math.abs(b[1] - c[1]) < 0.5)) continue;
+        }
+        clean.push(pts[i]);
+      }
+      if (clean.length < 2) return '';
+      let d = 'M' + clean[0][0].toFixed(1) + ' ' + clean[0][1].toFixed(1);
+      for (let i = 1; i + 1 < clean.length; i++) {
+        const p0 = clean[i - 1], p1 = clean[i], p2 = clean[i + 1];
+        const v1x = p0[0] - p1[0], v1y = p0[1] - p1[1], d1 = Math.hypot(v1x, v1y);
+        const v2x = p2[0] - p1[0], v2y = p2[1] - p1[1], d2 = Math.hypot(v2x, v2y);
+        const r = Math.min(radius, d1 / 2, d2 / 2);
+        const ax = p1[0] + (v1x / d1) * r, ay = p1[1] + (v1y / d1) * r;
+        const bx = p1[0] + (v2x / d2) * r, by = p1[1] + (v2y / d2) * r;
+        d += 'L' + ax.toFixed(1) + ' ' + ay.toFixed(1) + 'Q' + p1[0].toFixed(1) + ' ' + p1[1].toFixed(1) + ' ' + bx.toFixed(1) + ' ' + by.toFixed(1);
+      }
+      const last = clean[clean.length - 1];
+      d += 'L' + last[0].toFixed(1) + ' ' + last[1].toFixed(1);
+      return d;
+    };
+
     const NONAME = 'A scene without a name';
     const DOTS = '· · ·';
     const prefs = opts.prefs;
+    const EXTRA_LABEL = { cat: 'Cat', stroll: 'Stroll', dream: 'Dream' };
+    const extrasBadge = (extras) => {
+      if (!extras) return '';
+      if (!extras.length) return tr('Base');
+      return '+ ' + extras.map((k) => tr(EXTRA_LABEL[k] || k)).join(' · ');
+    };
+    const wireToolbar = (bar) => {
+      // Modern Web Guidance (toolbar): keep native focusgroup="toolbar wrap"; only install a
+      // roving-tabindex fallback when native focusgroup is unsupported.
+      if ('focusGroup' in HTMLElement.prototype) return null;
+      const getItems = () => [...bar.querySelectorAll('button:not([hidden])')];
+      const sync = () => {
+        const items = getItems();
+        if (!items.length) return;
+        const cur = items.find((b) => b.tabIndex === 0) || items[0];
+        items.forEach((b) => { b.tabIndex = b === cur ? 0 : -1; });
+      };
+      sync();
+      bar.addEventListener('focusin', ({ target }) => {
+        const items = getItems();
+        if (items.includes(target)) items.forEach((b) => { b.tabIndex = b === target ? 0 : -1; });
+      });
+      // A key is stopped at the window before it reaches anything on the page (Shell.onKey), so a
+      // listener on the bar would never hear one: the page hands the bar its keys instead. True
+      // when the key moved the focus.
+      return (key) => {
+        const items = getItems();
+        const i = items.indexOf(document.activeElement);
+        if (i < 0) return false;
+        const rtl = getComputedStyle(bar).direction === 'rtl';
+        const step = key === 'ArrowRight' ? (rtl ? -1 : 1) : key === 'ArrowLeft' ? (rtl ? 1 : -1) : 0;
+        let next = -1;
+        if (step) next = (i + step + items.length) % items.length;
+        else if (key === 'Home') next = 0;
+        else if (key === 'End') next = items.length - 1;
+        if (next < 0) return false;
+        items.forEach((b, k) => { b.tabIndex = k === next ? 0 : -1; });
+        items[next].focus();
+        return true;
+      };
+    };
+
     return this.openLayer('paper flow', (layer, ctl) => {
+      const serifStack = getComputedStyle(document.documentElement).getPropertyValue('--serif').trim() || 'Georgia, serif';
+      const fontScene = '13.5px ' + serifStack;
+      const fontSide = '14.5px ' + serifStack;
+      const fontEdge = '11.5px ' + serifStack;
+
+      // Accessible status live region outside the toolbar for action feedback
+      const liveStatus = el('p', 'sr-only');
+      liveStatus.setAttribute('role', 'status');
+      liveStatus.setAttribute('aria-live', 'polite');
+      layer.appendChild(liveStatus);
+      const announce = (msg) => { liveStatus.textContent = ''; liveStatus.textContent = msg; };
+
       // the title and the tabs stand on one rule: full under the title and the chosen tab, faint between
       const head = el('div', 'fc-head');
       head.appendChild(el('h1', 'page-title', 'Flowchart'));
       const tabBar = el('div', 'fc-tabs');
+      tabBar.setAttribute('role', 'tablist');
       head.appendChild(tabBar);
       layer.appendChild(head);
       const legend = el('div', 'fc-legend');
@@ -1447,13 +1598,15 @@ export class Shell {
       const body = el('div', 'fc-body');
       layer.appendChild(body);
       const tabButtons = tabs.map((t, i) => {
-        const b = el('button', 'fc-tab', t.label);
+        const b = mkBtn('fc-tab', t.label, { role: 'tab', 'aria-selected': 'false' });
         b.addEventListener('click', () => show(i));
         tabBar.appendChild(b);
         return b;
       });
       const backBtn = this.back(layer, ctl);
       let keys = null;
+      let showKey = false;
+      let unreadOn = false;
 
       // what has been read, per tab: a gate counts as passed when the story has been on both sides of it
       const seenOf = tabs.map((t) => {
@@ -1471,13 +1624,16 @@ export class Shell {
         return m;
       });
 
-      const show = (index, focus) => {
+      const show = (index, focus, keepView = null) => {
         const t = tabs[index], chart = t.chart, isSeen = seenOf[index];
         const named = (n) => isSeen.get(n.id) || (t.open && t.open.has(n.id));
-        const nameOf = (n) => tr(this.word(n.name || n.title || NONAME));
+        const nameOf = (n) => cleanGlyphs(tr(this.word(n.name || n.title || NONAME)));
         const inEdges = new Map(chart.nodes.map((n) => [n.id, []]));
         for (const e of chart.edges) inEdges.get(e.to).push(e);
-        tabButtons.forEach((b, k) => b.classList.toggle('on', k === index));
+        tabButtons.forEach((b, k) => {
+          b.classList.toggle('on', k === index);
+          b.setAttribute('aria-selected', k === index ? 'true' : 'false');
+        });
         body.innerHTML = '';
         ctl.items.length = 0;
         ctl.cur = -1;
@@ -1488,6 +1644,24 @@ export class Shell {
           : scenes.filter((n) => isSeen.get(n.id)).length + ' of ' + scenes.length + ' scenes read');
         fitHead(head, count);
         requestAnimationFrame(() => fitHead(head, count));
+
+        // Reachable unread frontier: unread scenes directly one step ahead of a read scene (passing
+        // through gates). Computed once per tab so "Unread" works both with fog on and Everything on.
+        const frontier = new Set();
+        if (t.fog) {
+          const walkFront = (id, visited) => {
+            if (visited.has(id)) return;
+            visited.add(id);
+            const n = chart.byId.get(id);
+            if (!n) return;
+            if (n.kind === 'scene') { if (!isSeen.get(id)) frontier.add(id); return; }
+            for (const e of n.outs) walkFront(e.to, visited);
+          };
+          const seeds = chart.nodes.filter((n) => isSeen.get(n.id));
+          if (chart.nodes.length) seeds.push(chart.nodes[0]);
+          for (const n of seeds) for (const e of n.outs) walkFront(e.to, new Set());
+        }
+        const frontierList = chart.nodes.filter((n) => frontier.has(n.id));
 
         // What is drawn. By default only what has been reached: the scenes read, and the next
         // step from each (through any turn in the road). "Everything" draws the whole chart.
@@ -1502,8 +1676,7 @@ export class Shell {
             if (n.kind === 'gate' && !isSeen.get(id)) for (const e of n.outs) reach(e.to);
           };
           const from = chart.nodes.filter((n) => isSeen.get(n.id));
-          vis.add(chart.nodes[0].id);
-          from.push(chart.nodes[0]);
+          if (chart.nodes.length) { vis.add(chart.nodes[0].id); from.push(chart.nodes[0]); }
           for (const n of from) { vis.add(n.id); for (const e of n.outs) reach(e.to); }
         }
         const routeLinks = new Set();
@@ -1514,97 +1687,213 @@ export class Shell {
         }
 
         const view = el('div', 'fc-view');
+        view.id = 'fc-view';
         const world = el('div', 'fc-world');
         const root = svg('svg', { width: chart.width, height: chart.height, viewBox: '0 0 ' + chart.width + ' ' + chart.height });
-        const gBands = svg('g'), gEdges = svg('g'), gNodes = svg('g');
+        // Subtle directional arrowheads for active / hovered / guided routes
+        const defs = svg('defs');
+        const mkMarker = (id, cls) => {
+          const mk = svg('marker', { id, viewBox: '0 0 10 10', refX: 8.5, refY: 5, markerWidth: 6, markerHeight: 6, orient: 'auto-start-reverse', class: 'fc-arr ' + cls });
+          mk.appendChild(svg('path', { d: 'M 1 1.5 L 9 5 L 1 8.5 z' }));
+          defs.appendChild(mk);
+        };
+        mkMarker('fc-arr-in', 'in');
+        mkMarker('fc-arr-out', 'out');
+        mkMarker('fc-arr-guide', 'guide');
+        mkMarker('fc-arr-hov', 'hov');
+        root.appendChild(defs);
+
+        const gBands = svg('g'), gEdges = svg('g'), gNodes = svg('g'), gEdgeLabels = svg('g', { class: 'fc-elbls' });
         root.appendChild(gBands);
         root.appendChild(gEdges);
         root.appendChild(gNodes);
+        root.appendChild(gEdgeLabels);
+
         for (const b of chart.bands || []) {
-          gBands.appendChild(svg('rect', { class: 'fc-band z-' + b.key, x: b.x, y: b.y, width: b.w, height: b.h, rx: 6 }));
-          gBands.appendChild(svg('text', { class: 'fc-band-label z-' + b.key, x: b.x + 40, y: b.y + 150 }, b.label));
+          gBands.appendChild(svg('rect', { class: 'fc-band z-' + b.key, x: b.x, y: b.y, width: b.w, height: b.h, rx: 8 }));
+          gBands.appendChild(svg('line', { class: 'fc-band-rule z-' + b.key, x1: b.x + 28, y1: b.y + 52, x2: b.x + Math.min(b.w - 28, 360), y2: b.y + 52 }));
+          gBands.appendChild(svg('text', { class: 'fc-band-label z-' + b.key, x: b.x + 28, y: b.y + 40 }, tr(b.label)));
         }
-        const bottom = (n) => n.y + (n.kind === 'gate' ? 40 : n.h);
+
+        const bottom = (n) => n.y + (n.kind === 'gate' ? 38 : n.h);
         const top = (n) => n.y + (n.kind === 'gate' ? 14 : 0);
-        const edgeEls = [];
-        for (const e of chart.edges) {
-          if (!vis.has(e.from) || !vis.has(e.to)) continue;
+        const edgePathD = (e) => {
           const a = chart.byId.get(e.from), z = chart.byId.get(e.to);
-          const pts = e.points.map((p, i) => (i === 0 ? [p[0], bottom(a)] : i === e.points.length - 1 ? [p[0], top(z)] : [p[0], p[1] + 27]));
+          if (e.bus && e.bus.kind === 'night') {
+            return orthPath([[e.bus.exitX, bottom(a)], [e.bus.exitX, e.bus.railY], [z.x, e.bus.railY], [z.x, top(z)]], 7);
+          }
+          if (e.bus && e.bus.kind === 'collector') {
+            const { railY, trunkX, joinY } = e.bus;
+            if (e.points.length <= 2) {
+              return orthPath([[a.x, bottom(a)], [a.x, railY], [trunkX, railY], [trunkX, joinY], [z.x, joinY], [z.x, top(z)]], 8);
+            }
+            // Start with smooth bend drop down to maxSrcLayer, then continue cleanly into orthogonal collector rail
+            const pre = e.points.slice(0, -1).map((p, i) => (i === 0 ? [p[0], bottom(a)] : [p[0], p[1] + 26]));
+            let d = 'M' + pre[0][0].toFixed(1) + ' ' + pre[0][1].toFixed(1);
+            for (let i = 1; i < pre.length; i++) {
+              const my = ((pre[i - 1][1] + pre[i][1]) / 2).toFixed(1);
+              d += 'C' + pre[i - 1][0].toFixed(1) + ' ' + my + ' ' + pre[i][0].toFixed(1) + ' ' + my + ' ' + pre[i][0].toFixed(1) + ' ' + pre[i][1].toFixed(1);
+            }
+            const last = pre[pre.length - 1];
+            const rest = orthPath([[last[0], last[1]], [last[0], railY], [trunkX, railY], [trunkX, joinY], [z.x, joinY], [z.x, top(z)]], 8);
+            return d + rest.replace(/^M[^LQ]+/, '');
+          }
+          const pts = e.points.map((p, i) => (i === 0 ? [p[0], bottom(a)] : i === e.points.length - 1 ? [p[0], top(z)] : [p[0], p[1] + 26]));
           let d = 'M' + pts[0][0].toFixed(1) + ' ' + pts[0][1].toFixed(1);
           for (let i = 1; i < pts.length; i++) {
             const my = ((pts[i - 1][1] + pts[i][1]) / 2).toFixed(1);
             d += 'C' + pts[i - 1][0].toFixed(1) + ' ' + my + ' ' + pts[i][0].toFixed(1) + ' ' + my + ' ' + pts[i][0].toFixed(1) + ' ' + pts[i][1].toFixed(1);
           }
-          const on = isSeen.get(e.to) && (isSeen.get(e.from) || a.id === chart.nodes[0].id);
+          return d;
+        };
+
+        const edgeEls = [];
+        const edgeElByEdge = new Map();
+        const edgeLabels = [];
+        for (const e of chart.edges) {
+          if (!vis.has(e.from) || !vis.has(e.to)) continue;
+          const a = chart.byId.get(e.from), z = chart.byId.get(e.to);
+          const d = edgePathD(e);
+          const on = isSeen.get(e.to) && (isSeen.get(e.from) || (chart.nodes.length && a.id === chart.nodes[0].id));
           const guided = routeLinks.has(e.from + '>' + e.to);
-          const path = svg('path', { d, class: 'fc-e' + (on ? ' on' : '') + (e.kind === 'if' ? ' if' : '') + (guided ? ' guide' : '') });
+          const cls = 'fc-e' + (on ? ' on' : '') + (e.kind === 'if' ? ' if' : '') + (e.bus ? ' bus' : '') + (guided ? ' guide' : '');
+          const path = svg('path', { d, class: cls });
+          if (guided) path.setAttribute('marker-end', 'url(#fc-arr-guide)');
           if (on || guided) gEdges.appendChild(path); else gEdges.insertBefore(path, gEdges.firstChild);
           edgeEls.push([e, path]);
+          edgeElByEdge.set(e, path);
+
+          // Compact choice label on normal non-bus choice edges (shown when zoomed in or selected)
+          if (e.kind === 'choice' && !e.bus && isSeen.get(e.from) && e.points.length === 2) {
+            const rawLbl = e.alts && e.alts.length > 1
+              ? tr('Any of ' + e.alts.length + ' choices')
+              : cleanGlyphs(this.word(e.text));
+            const shortLbl = wrapFit(rawLbl, 168, fontEdge, 1)[0];
+            if (shortLbl) {
+              const mx = (a.x + z.x) / 2, my = (bottom(a) + top(z)) / 2;
+              const tw = Math.min(180, (mctx ? ((mctx.font = fontEdge), mctx.measureText(shortLbl).width) : shortLbl.length * 6.5) + 12);
+              const lg = svg('g', { class: 'fc-elbl', transform: 'translate(' + mx.toFixed(1) + ',' + my.toFixed(1) + ')' });
+              lg.appendChild(svg('rect', { x: (-tw / 2).toFixed(1), y: -9, width: tw.toFixed(1), height: 18, rx: 4 }));
+              lg.appendChild(svg('text', { x: 0, y: 3.5, 'text-anchor': 'middle' }, shortLbl));
+              gEdgeLabels.appendChild(lg);
+              edgeLabels.push([e, lg]);
+            }
+          }
         }
+
         const nodeEls = new Map();
+        const isSide = index > 0;
+        const boxFont = isSide ? fontSide : fontScene;
         for (const n of chart.nodes) {
           if (!vis.has(n.id)) continue;
           const seen = isSeen.get(n.id);
-          const cls = 'fc-n ' + n.kind + (seen ? ' seen' : named(n) ? ' open' : ' unseen') + ' z-' + n.zoneKey + (n.id === t.current ? ' cur' : '') + (onRoute.has(n.id) ? ' onroute' : '');
+          const isFront = frontier.has(n.id);
+          const cls = 'fc-n ' + n.kind + (seen ? ' seen' : named(n) ? ' open' : ' unseen')
+            + ' z-' + n.zoneKey + (n.id === t.current ? ' cur' : '') + (onRoute.has(n.id) ? ' onroute' : '')
+            + (isFront ? ' frontier' : '');
           const g = svg('g', { class: cls, transform: 'translate(' + (n.x - n.w / 2).toFixed(1) + ',' + top(n) + ')' });
           g.dataset.id = n.id;
           if (n.kind === 'gate') {
-            g.appendChild(svg('rect', { class: 'box', x: 4, y: 4, width: 18, height: 18, transform: 'rotate(45 13 13)' }));
+            g.appendChild(svg('rect', { class: 'box', x: 3, y: 3, width: 18, height: 18, transform: 'rotate(45 12 12)' }));
           } else {
-            g.appendChild(svg('rect', { class: 'box', x: 0, y: 0, width: n.w, height: n.h }));
-            g.appendChild(svg('rect', { class: 'bar', x: 0, y: 0, width: 5, height: n.h }));
-            if (named(n)) {
-              const lines = wrap(nameOf(n), 23);
-              lines.forEach((line, i) => g.appendChild(svg('text', { x: 15, y: (lines.length === 1 ? 32 : 23) + i * 18 }, line)));
-            } else g.appendChild(svg('text', { x: n.w / 2 + 2, y: 31, 'text-anchor': 'middle' }, '·  ·  ·'));
-            if (n.ends) {
-              g.appendChild(svg('line', { class: 'endmark', x1: n.w / 2, y1: n.h, x2: n.w / 2, y2: n.h + 13 }));
-              g.appendChild(svg('circle', { class: 'endmark', cx: n.w / 2, cy: n.h + 17, r: 4 }));
+            g.appendChild(svg('rect', { class: 'box', x: 0, y: 0, width: n.w, height: n.h, rx: 3 }));
+            g.appendChild(svg('rect', { class: 'bar', x: 0, y: 0, width: 5, height: n.h, rx: 1.5 }));
+            const hasMarkers = (n.opens && n.opens.length) || (n.opensNeed && n.opensNeed.length) || (n.guests && n.guests.length);
+            const rightPad = hasMarkers ? 20 : 12;
+            const leftPad = n.num ? 34 : 13;
+            if (n.num) {
+              g.appendChild(svg('text', { class: 'num', x: 13, y: n.h / 2 + 5 }, n.num));
             }
-            if (n.opens && n.opens.length && seen) g.appendChild(svg('circle', { class: 'opensmark', cx: n.w - 11, cy: 11, r: 4.5 }));
+            if (named(n)) {
+              const badge = n.extras ? extrasBadge(n.extras) : '';
+              if (badge) {
+                const line1 = wrapFit(nameOf(n), n.w - leftPad - rightPad, boxFont, 1)[0];
+                g.appendChild(svg('text', { x: leftPad, y: 21 }, line1));
+                g.appendChild(svg('text', { class: 'sub', x: leftPad, y: 39 }, wrapFit(badge, n.w - leftPad - 10, '11.5px ' + serifStack, 1)[0]));
+              } else {
+                const lines = wrapFit(nameOf(n), n.w - leftPad - rightPad, boxFont);
+                const baseY = lines.length === 1 ? n.h / 2 + 5 : n.h / 2 - 4;
+                lines.forEach((line, i) => g.appendChild(svg('text', { x: leftPad, y: baseY + i * 17 }, line)));
+              }
+            } else {
+              g.appendChild(svg('text', { x: n.w / 2 + 2, y: n.h / 2 + 5, 'text-anchor': 'middle' }, '·  ·  ·'));
+            }
+            if (n.ends) {
+              g.appendChild(svg('line', { class: 'endmark', x1: n.w / 2, y1: n.h, x2: n.w / 2, y2: n.h + 11 }));
+              g.appendChild(svg('circle', { class: 'endmark', cx: n.w / 2, cy: n.h + 15, r: 3.8 }));
+            }
+            const opensDream = (n.opens && n.opens.length) || (n.opensNeed && n.opensNeed.length);
+            const opensGuest = n.guests && n.guests.length;
+            if (opensDream && (seen || prefs.hints)) {
+              g.appendChild(svg('circle', { class: 'opensmark' + (seen ? '' : ' soft'), cx: n.w - 11, cy: 11, r: 4.2 }));
+            }
+            if (opensGuest && (seen || prefs.hints)) {
+              const gy = opensDream ? 24 : 11;
+              g.appendChild(svg('rect', { class: 'guestmark' + (seen ? '' : ' soft'), x: n.w - 14.2, y: gy - 3.2, width: 6.4, height: 6.4, transform: 'rotate(45 ' + (n.w - 11) + ' ' + gy + ')' }));
+            }
           }
-          if (n.id === t.current) g.appendChild(svg('rect', { class: 'ring', x: -6, y: -6, width: n.w + 12, height: n.h + 12 }));
+          if (n.id === t.current) g.appendChild(svg('rect', { class: 'ring', x: -6, y: -6, width: n.w + 12, height: n.h + 12, rx: 5 }));
           gNodes.appendChild(g);
           nodeEls.set(n.id, g);
         }
         world.appendChild(root);
         view.appendChild(world);
         body.appendChild(view);
-        // A name wrapped by its count of letters can still run past the edge of its box (wide
-        // letters, or a wider font standing in for the serif). Once drawn, such a name is wrapped
-        // again, a letter shorter at a time, until it fits.
-        requestAnimationFrame(() => {
-          for (const [id, g] of nodeEls) {
-            const n = chart.byId.get(id);
-            if (n.kind === 'gate' || !named(n)) continue;
-            const room = n.w - 21;
-            for (let max = 22; max >= 12; max--) {
-              const texts = [...g.querySelectorAll('text')];
-              if (!texts.some((t) => t.getComputedTextLength() > room)) break;
-              texts.forEach((t) => t.remove());
-              const lines = wrap(nameOf(n), max);
-              lines.forEach((line, i) => g.appendChild(svg('text', { x: 15, y: (lines.length === 1 ? 32 : 23) + i * 18 }, line)));
-            }
-          }
-        });
+
+        // Hover tooltip (full untruncated scene title when zoomed out; suppressed on touch/drag)
+        const tip = el('div', 'fc-tip');
+        view.appendChild(tip);
+        let hoveredId = null;
 
         // pan and zoom
         const VW = this.SW, VH = 750;
+        const CARD_W = 420;
         const fitZ = Math.min(VW / chart.width, VH / chart.height);
-        // (a phone shows the whole stage a few centimetres high: there the chart may be brought much closer)
-        const minZ = Math.min(fitZ, 1), maxZ = Math.max(document.documentElement.classList.contains('phone') ? 3.6 : 1.6, minZ);
-        let z = Math.min(0.85, Math.max(minZ, 0.85)), tx = 0, ty = 0;
+        const minZ = Math.min(fitZ, 1), maxZ = Math.max(document.documentElement.classList.contains('phone') ? 3.6 : 1.9, minZ);
+        let z = Math.min(0.92, Math.max(minZ, 0.92)), tx = 0, ty = 0;
+        let selected = null;
+        let zoomReadout = null;
+        let drawMiniViewport = null;
+        let syncBandPills = null;
+
         const apply = () => {
           const w = chart.width * z, hgt = chart.height * z;
-          tx = w <= VW ? (VW - w) / 2 : Math.min(120, Math.max(VW - w - 120, tx));
-          ty = hgt <= VH ? (VH - hgt) / 2 : Math.min(120, Math.max(VH - hgt - 120, ty));
+          // Expand left pan slack when the card is open so leftmost School nodes are never trapped behind it
+          const leftSlack = selected ? CARD_W + 44 : 120;
+          const rightSlack = 120;
+          if (w <= VW - (selected ? CARD_W + 24 : 0)) {
+            tx = selected ? CARD_W + (VW - CARD_W - w) / 2 : (VW - w) / 2;
+          } else {
+            tx = Math.min(leftSlack, Math.max(VW - w - rightSlack, tx));
+          }
+          const vSlack = z > minZ * 1.15 ? 240 : 110;
+          ty = hgt <= VH ? (VH - hgt) / 2 : Math.min(vSlack, Math.max(VH - hgt - vSlack, ty));
           world.style.transform = 'translate(' + tx.toFixed(1) + 'px,' + ty.toFixed(1) + 'px) scale(' + z.toFixed(4) + ')';
+          world.classList.toggle('zoom-in', z >= 1.15);
+          if (zoomReadout) zoomReadout.textContent = Math.round(z * 100) + '%';
+          if (drawMiniViewport) drawMiniViewport();
+          if (syncBandPills) syncBandPills();
         };
+        const clearCenterX = () => (selected ? CARD_W + (VW - CARD_W) / 2 : VW / 2);
         const centre = (n, zoom) => {
-          if (zoom) z = zoom;
-          tx = VW / 2 - n.x * z;
-          ty = VH / 2 - (n.y + 27) * z;
+          if (zoom) z = Math.min(maxZ, Math.max(minZ, zoom));
+          tx = clearCenterX() - n.x * z;
+          ty = VH / 2 - (n.y + (n.h || 24) / 2) * z;
+          apply();
+        };
+        const ensureVisible = (n) => {
+          const sx = tx + n.x * z, sy = ty + (n.y + (n.h || 24) / 2) * z;
+          const minX = selected ? CARD_W + 50 : 60, maxX = VW - 60, minY = 70, maxY = VH - 70;
+          if (sx < minX || sx > maxX || sy < minY || sy > maxY) centre(n);
+          else apply();
+        };
+        const fitRect = (x0, y0, x1, y1, maxScale = 1.15, minScale = 0) => {
+          const padL = selected ? CARD_W + 40 : 60;
+          const availW = Math.max(240, VW - padL - 60);
+          const availH = VH - 110;
+          z = Math.max(minZ, minScale, Math.min(maxScale, availW / Math.max(1, x1 - x0), availH / Math.max(1, y1 - y0)));
+          tx = padL + availW / 2 - ((x0 + x1) / 2) * z;
+          ty = VH / 2 - ((y0 + y1) / 2) * z;
           apply();
         };
         // bring everything that is drawn into view
@@ -1616,10 +1905,7 @@ export class Shell {
             y0 = Math.min(y0, n.y); y1 = Math.max(y1, n.y + n.h + 24);
           }
           if (!Number.isFinite(x0)) { z = minZ; apply(); return; }
-          z = Math.max(minZ, Math.min(1.1, (VW - 120) / (x1 - x0), (VH - 100) / (y1 - y0)));
-          tx = VW / 2 - ((x0 + x1) / 2) * z;
-          ty = VH / 2 - ((y0 + y1) / 2) * z;
-          apply();
+          fitRect(x0, y0, x1, y1, 1.05);
         };
         const zoomAt = (factor, px, py) => {
           const nz = Math.min(maxZ, Math.max(minZ, z * factor));
@@ -1633,98 +1919,414 @@ export class Shell {
           return [(e.clientX - r.left) / this.scale, (e.clientY - r.top) / this.scale];
         };
 
-        // ---- the routes through a block: everything that can lead to it, and everything it can lead to
+        // ---- Top floating bar inside viewport: band quick-jumps (Day tab) + IME-safe search
+        const topBar = el('div', 'fc-topbar');
+        const bandBtns = [];
+        if (chart.bands && chart.bands.length) {
+          const bGroup = el('div', 'fc-bands-nav');
+          bGroup.setAttribute('role', 'group');
+          bGroup.setAttribute('aria-label', tr('Regions'));
+          for (const b of chart.bands) {
+            const bb = mkBtn('fc-band-pill z-' + b.key, b.label);
+            bb.addEventListener('click', () => {
+              // Frame the actual nodes inside this band (Morning and Night span the full chart width
+              // as backgrounds, while their nodes occupy a focused center slice).
+              let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+              for (const n of chart.nodes) {
+                if (!vis.has(n.id)) continue;
+                if (n.x >= b.x && n.x <= b.x + b.w && n.y >= b.y && n.y <= b.y + b.h) {
+                  x0 = Math.min(x0, n.x - n.w / 2); x1 = Math.max(x1, n.x + n.w / 2);
+                  y0 = Math.min(y0, n.y); y1 = Math.max(y1, n.y + n.h + 20);
+                }
+              }
+              const floor = b.key === 'morning' ? 0.72 : b.key === 'night' ? 0.58 : 0.34;
+              if (Number.isFinite(x0)) fitRect(x0 - 40, Math.min(b.y, y0 - 40), x1 + 40, y1 + 30, 1.0, floor);
+              else fitRect(b.x, b.y, b.x + b.w, b.y + b.h, 1.0, floor);
+              announce(tr(b.label));
+            });
+            bGroup.appendChild(bb);
+            bandBtns.push([b, bb]);
+          }
+          topBar.appendChild(bGroup);
+          syncBandPills = () => {
+            const cx = (clearCenterX() - tx) / z, cy = (VH / 2 - ty) / z;
+            for (const [b, bb] of bandBtns) {
+              const inB = cx >= b.x && cx <= b.x + b.w && cy >= b.y && cy <= b.y + b.h;
+              bb.classList.toggle('cur', inB);
+            }
+          };
+        }
+
+        // Compact search bar (IME-safe Enter per modern-web-guidance `ime-safe-enter-submit`)
+        const searchForm = el('form', 'fc-search');
+        searchForm.setAttribute('role', 'search');
+        const searchId = 'fc-find-' + index;
+        const searchLbl = el('label', 'sr-only', 'Find scene…');
+        searchLbl.setAttribute('for', searchId);
+        const searchIn = document.createElement('input');
+        searchIn.id = searchId;
+        searchIn.type = 'search';
+        searchIn.className = 'fc-search-in';
+        searchIn.placeholder = tr('Find scene…');
+        searchIn.autocomplete = 'off';
+        const searchCount = el('span', 'fc-search-count');
+        const prevMatchBtn = mkBtn('fc-search-btn', '‹', { 'aria-label': tr('Previous match'), title: tr('Previous match') });
+        const nextMatchBtn = mkBtn('fc-search-btn', '›', { 'aria-label': tr('Next match'), title: tr('Next match') });
+        nextMatchBtn.type = 'submit';
+        const clearSearchBtn = mkBtn('fc-search-btn clear', '×', { 'aria-label': tr('Clear search'), title: tr('Clear search') });
+        prevMatchBtn.hidden = nextMatchBtn.hidden = clearSearchBtn.hidden = true;
+        searchForm.append(searchLbl, searchIn, searchCount, prevMatchBtn, nextMatchBtn, clearSearchBtn);
+        topBar.appendChild(searchForm);
+        view.appendChild(topBar);
+
+        let searchMatches = [];
+        let searchIdx = -1;
+        const applySearch = (jump) => {
+          const q = searchIn.value.trim().toLowerCase();
+          for (const [, g] of nodeEls) g.classList.remove('match');
+          searchMatches = [];
+          searchIdx = -1;
+          clearSearchBtn.hidden = !q;
+          if (!q) {
+            searchCount.textContent = '';
+            prevMatchBtn.hidden = nextMatchBtn.hidden = true;
+            world.classList.remove('searching');
+            return;
+          }
+          for (const n of chart.nodes) {
+            if (!vis.has(n.id) || n.kind !== 'scene' || !named(n)) continue;
+            const hay = (nameOf(n) + ' ' + tr(n.zone || '') + ' ' + (n.extras ? extrasBadge(n.extras) : '')).toLowerCase();
+            if (hay.includes(q)) {
+              searchMatches.push(n);
+              nodeEls.get(n.id)?.classList.add('match');
+            }
+          }
+          world.classList.toggle('searching', searchMatches.length > 0);
+          prevMatchBtn.hidden = nextMatchBtn.hidden = searchMatches.length <= 1;
+          if (!searchMatches.length) {
+            searchCount.textContent = '0';
+            if (jump) announce(tr('No matching scenes'));
+            return;
+          }
+          if (jump) stepSearch(1);
+          else searchCount.textContent = '0/' + searchMatches.length;
+        };
+        const stepSearch = (dir) => {
+          if (!searchMatches.length) return;
+          searchIdx = (searchIdx + dir + searchMatches.length) % searchMatches.length;
+          const n = searchMatches[searchIdx];
+          searchCount.textContent = (searchIdx + 1) + '/' + searchMatches.length;
+          select(n.id, false);
+          centre(n, Math.max(z, 0.95));
+          announce((searchIdx + 1) + ' / ' + searchMatches.length + ': ' + nameOf(n));
+        };
+        searchIn.addEventListener('input', () => applySearch(false));
+        // The box's own keys, handed to it by the page (`keys` below): a key is stopped at the window
+        // before it reaches the box, so a listener on the box would never hear one. `e` is the key
+        // as the browser gave it. True when the key was the box's.
+        const searchKey = (e) => {
+          if (e.key === 'Enter') {
+            // Modern Web Guidance (ime-safe-enter-submit): block while IME is composing (including Safari keyCode 229)
+            if (e.isComposing || e.keyCode === 229) return true;
+            if (!searchMatches.length) applySearch(true);
+            else stepSearch(e.shiftKey ? -1 : 1);
+            return true;
+          }
+          if (e.key === 'Escape') {
+            if (searchIn.value) { searchIn.value = ''; applySearch(false); }
+            searchIn.blur();
+            return true;
+          }
+          return false;
+        };
+        searchForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          if (!searchMatches.length) applySearch(true);
+          else stepSearch(1);
+        });
+        prevMatchBtn.addEventListener('click', () => stepSearch(-1));
+        clearSearchBtn.addEventListener('click', () => { searchIn.value = ''; applySearch(false); searchIn.focus(); });
+
+        // ---- Interactive Minimap (Day tab)
+        if (chart.bands && chart.bands.length) {
+          const miniWrap = el('div', 'fc-mini-wrap');
+          const MW = 176, MH = Math.round(MW * (chart.height / chart.width));
+          const mini = document.createElement('canvas');
+          mini.className = 'fc-mini';
+          mini.width = MW * 2;
+          mini.height = MH * 2;
+          mini.style.width = MW + 'px';
+          mini.style.height = MH + 'px';
+          mini.setAttribute('aria-label', tr('Chart overview'));
+          miniWrap.appendChild(mini);
+          view.appendChild(miniWrap);
+
+          const base = document.createElement('canvas');
+          base.width = mini.width;
+          base.height = mini.height;
+          const bctx = base.getContext('2d');
+          const mctx2 = mini.getContext('2d');
+          const BAND_RGB = { morning: '199,154,60', school: '91,111,169', street: '93,148,120', mansion: '178,99,110', night: '111,90,157' };
+          const sx = base.width / chart.width, sy = base.height / chart.height;
+          const paintBase = () => {
+            bctx.clearRect(0, 0, base.width, base.height);
+            for (const b of chart.bands) {
+              const rgb = BAND_RGB[b.key] || '138,138,150';
+              bctx.fillStyle = 'rgba(' + rgb + ',.16)';
+              bctx.strokeStyle = 'rgba(' + rgb + ',.42)';
+              bctx.lineWidth = 1.5;
+              bctx.fillRect(b.x * sx, b.y * sy, b.w * sx, b.h * sy);
+              bctx.strokeRect(b.x * sx, b.y * sy, b.w * sx, b.h * sy);
+            }
+            for (const n of chart.nodes) {
+              if (!vis.has(n.id) || n.kind !== 'scene') continue;
+              const seen = isSeen.get(n.id);
+              const isCur = n.id === t.current;
+              const isGuide = onRoute.has(n.id);
+              const isFr = unreadOn && frontier.has(n.id);
+              bctx.fillStyle = isCur ? '#d68f1e' : isFr ? '#c9653b' : isGuide ? 'rgba(214,143,30,.85)' : seen ? 'rgba(46,53,83,.78)' : 'rgba(92,102,140,.28)';
+              const rw = Math.max(3, n.w * sx), rh = Math.max(2.5, n.h * sy);
+              bctx.fillRect((n.x - n.w / 2) * sx, n.y * sy, rw, rh);
+            }
+          };
+          paintBase();
+          drawMiniViewport = () => {
+            mctx2.clearRect(0, 0, mini.width, mini.height);
+            mctx2.drawImage(base, 0, 0);
+            const vx0 = (-tx / z) * sx, vy0 = (-ty / z) * sy;
+            const vw = (VW / z) * sx, vh = (VH / z) * sy;
+            mctx2.fillStyle = 'rgba(46,53,83,.09)';
+            mctx2.strokeStyle = 'rgba(46,53,83,.85)';
+            mctx2.lineWidth = 2;
+            mctx2.fillRect(vx0, vy0, vw, vh);
+            mctx2.strokeRect(vx0, vy0, vw, vh);
+          };
+          let miniDrag = false;
+          const jumpFromMini = (e) => {
+            const r = mini.getBoundingClientRect();
+            const wx = ((e.clientX - r.left) / r.width) * chart.width;
+            const wy = ((e.clientY - r.top) / r.height) * chart.height;
+            tx = clearCenterX() - wx * z;
+            ty = VH / 2 - wy * z;
+            apply();
+          };
+          mini.addEventListener('pointerdown', (e) => {
+            if (e.button !== 0) return;
+            e.stopPropagation();
+            miniDrag = true;
+            mini.setPointerCapture(e.pointerId);
+            jumpFromMini(e);
+          });
+          mini.addEventListener('pointermove', (e) => { if (miniDrag) { e.stopPropagation(); jumpFromMini(e); } });
+          const miniUp = (e) => { if (miniDrag) { e.stopPropagation(); miniDrag = false; } };
+          mini.addEventListener('pointerup', miniUp);
+          mini.addEventListener('pointercancel', miniUp);
+          miniWrap.repaint = () => { paintBase(); drawMiniViewport(); };
+          view._miniWrap = miniWrap;
+        }
+
+        // ---- directional route highlighting (upstream vs downstream, respecting $nextflow)
         const route = (id) => {
           world.classList.toggle('routing', !!id);
-          if (!id) return;
-          const walk = (start, step) => {
-            const set = new Set([start]);
-            const todo = [start];
-            while (todo.length) for (const nx of step(todo.pop())) if (vis.has(nx) && !set.has(nx)) { set.add(nx); todo.push(nx); }
-            return set;
-          };
-          const before = walk(id, (k) => inEdges.get(k).map((e) => e.from));
-          const after = walk(id, (k) => chart.byId.get(k).outs.map((e) => e.to));
+          for (const [e, lg] of edgeLabels) lg.classList.toggle('show', !!id && e.from === id);
+          if (!id) {
+            for (const [e, path] of edgeEls) {
+              path.classList.remove('route-in', 'route-out');
+              const guided = routeLinks.has(e.from + '>' + e.to);
+              if (guided) path.setAttribute('marker-end', 'url(#fc-arr-guide)');
+              else path.removeAttribute('marker-end');
+            }
+            for (const [, g] of nodeEls) g.classList.remove('dim');
+            return;
+          }
+          const { before, after, beforeEdges, afterEdges } = reachableRoute(chart, id, vis);
           for (const [e, path] of edgeEls) {
-            const on = (before.has(e.from) && before.has(e.to)) || (after.has(e.from) && after.has(e.to));
-            path.classList.toggle('route', on);
-            if (on) gEdges.appendChild(path);
+            const isIn = beforeEdges.has(e);
+            const isOut = afterEdges.has(e);
+            path.classList.toggle('route-in', isIn && !isOut);
+            path.classList.toggle('route-out', isOut);
+            if (isOut) { path.setAttribute('marker-end', 'url(#fc-arr-out)'); gEdges.appendChild(path); }
+            else if (isIn) { path.setAttribute('marker-end', 'url(#fc-arr-in)'); gEdges.appendChild(path); }
+            else {
+              const guided = routeLinks.has(e.from + '>' + e.to);
+              if (guided) path.setAttribute('marker-end', 'url(#fc-arr-guide)');
+              else path.removeAttribute('marker-end');
+            }
           }
           for (const [nid, g] of nodeEls) g.classList.toggle('dim', !before.has(nid) && !after.has(nid));
         };
 
-        // ---- conditions in plain words (hints): which scenes raise the flag or count a branch asks for
-        const refTo = (fid) => {
+        // ---- conditions in plain words (hints): same-day vs persistent, live evaluation, weights, expandable list
+        const refTo = (fid, varName) => {
           const d = chart.byId.get(fid);
-          const label = isSeen.get(fid) ? nameOf(d) : DOTS;
-          if (!vis.has(fid)) return el('span', 'ref hidden', label);
-          const b = el('button', 'ref', label);
-          b.addEventListener('click', (ev) => { ev.stopPropagation(); select(fid); centre(d); });
+          const seen = isSeen.get(fid);
+          const wt = varName && chart.setWeights && chart.setWeights.get(varName)?.get(fid);
+          const baseLbl = seen ? (d.kind === 'gate' ? tr('A turn in the road') : nameOf(d)) : DOTS;
+          const label = wt && wt > 1 ? baseLbl + ' (+' + wt + ')' : baseLbl;
+          if (!vis.has(fid)) {
+            const sp = el('span', 'ref hidden');
+            sp.textContent = label;
+            return sp;
+          }
+          const b = mkBtn('ref' + (seen ? ' done' : ''), undefined);
+          b.textContent = label;
+          b.addEventListener('click', (ev) => { ev.stopPropagation(); select(fid, true); });
           return b;
         };
         const condEl = (text) => {
           const box = el('span', 'how');
-          parseCond(text).forEach((term, k) => {
+          const terms = parseCond(text);
+          terms.forEach((term, k) => {
             if (k) box.append(tr(' and '));
-            const setters = (chart.setters.get(term.name) || []).filter((fid) => chart.byId.has(fid) && chart.byId.get(fid).kind === 'scene');
-            const least = term.op === '>' ? term.n + 1 : term.n;
-            const most = term.op === '<' ? term.n : term.n + 1;
+            const wrapSpan = el('span', 'cond-term');
+            const met = opts.value ? evalCond([term], false, opts.value) : null;
+            if (met !== null) {
+              const mark = el('span', 'cond-mark ' + (met ? 'met' : 'unmet'));
+              mark.textContent = met ? '✓ ' : '○ ';
+              wrapSpan.appendChild(mark);
+            }
+            const spec = chart.specialVars && chart.specialVars[term.name];
             const up = term.op === '>=' || term.op === '>';
             const down = term.op === '<' || term.op === '<=';
-            const many = up ? least > 1 : down ? most > 1 : true;
-            box.append(tr(up ? (many ? 'after ' + least + ' of ' : 'after ') : down ? (many ? 'with fewer than ' + most + ' of ' : 'before ') : 'depending on '));
-            if (!setters.length) box.append(tr('something outside the day'));
-            else {
-              setters.slice(0, 5).forEach((fid, n) => { if (n) box.append(tr(many ? ', ' : ' or ')); box.appendChild(refTo(fid)); });
-              if (setters.length > 5) box.append(tr(' and ' + (setters.length - 5) + ' more'));
+            const least = term.op === '>' ? term.n + 1 : term.n;
+            const most = term.op === '<' ? term.n : term.n + 1;
+            const sameDay = chart.resets && chart.resets.has(term.name);
+            if (spec && spec.kind === 'night') {
+              const phrase = up ? 'after reaching Night at least once' : down ? 'before reaching Night' : 'depending on ';
+              const btn = vis.has(spec.node) ? mkBtn('ref', phrase) : el('span', 'ref hidden', phrase);
+              if (btn.tagName === 'BUTTON') btn.addEventListener('click', (ev) => { ev.stopPropagation(); select(spec.node, true); });
+              wrapSpan.appendChild(btn);
+            } else if (spec && spec.kind === 'quiz') {
+              const phrase = up ? 'after passing the quiz' : down ? 'if the quiz was not passed' : 'depending on ';
+              const btn = vis.has(spec.node) ? mkBtn('ref', phrase) : el('span', 'ref hidden', phrase);
+              if (btn.tagName === 'BUTTON') btn.addEventListener('click', (ev) => { ev.stopPropagation(); select(spec.node, true); });
+              wrapSpan.appendChild(btn);
+            } else {
+              const setters = (chart.setters.get(term.name) || []).filter((fid) => chart.byId.has(fid) && chart.byId.get(fid).kind === 'scene');
+              const many = up ? least > 1 : down ? most > 1 : true;
+              wrapSpan.append(tr(up ? (many ? 'after ' + least + ' of ' : 'after ') : down ? (many ? 'with fewer than ' + most + ' of ' : 'before ') : 'depending on '));
+              if (!setters.length) wrapSpan.append(tr('something outside the day'));
+              else {
+                const renderList = (expanded) => {
+                  const listSpan = el('span', 'cond-list');
+                  const shown = expanded ? setters : setters.slice(0, 5);
+                  shown.forEach((fid, n) => { if (n) listSpan.append(tr(many ? ', ' : ' or ')); listSpan.appendChild(refTo(fid, term.name)); });
+                  if (setters.length > 5) {
+                    const moreTxt = expanded ? tr('Show less') : tr(' and ' + (setters.length - 5) + ' more');
+                    if (expanded || /^\s/.test(moreTxt)) listSpan.append(' ');
+                    const moreBtn = mkBtn('ref more');
+                    moreBtn.textContent = moreTxt.trim();
+                    moreBtn.addEventListener('click', (ev) => {
+                      ev.stopPropagation();
+                      listSpan.replaceWith(renderList(!expanded));
+                    });
+                    listSpan.appendChild(moreBtn);
+                  }
+                  return listSpan;
+                };
+                wrapSpan.appendChild(renderList(false));
+              }
+              if (sameDay) wrapSpan.append(tr(' (same day)'));
+              if (many && opts.value) wrapSpan.append(tr(' (now ' + opts.value(term.name) + ')'));
             }
-            if (many && opts.value) box.append(tr(' (now ' + opts.value(term.name) + ')'));
+            box.appendChild(wrapSpan);
           });
           return box;
         };
         const howEl = (e) => {
-          if (e.kind === 'choice') return el('span', 'how', '“' + this.word(e.text) + '”');
+          if (e.alts && e.alts.length > 1 && e.alts.every((a) => a.kind === 'choice')) {
+            const box = el('span', 'how');
+            box.append(tr('Any of ' + e.alts.length + ' choices') + ': ');
+            const preview = e.alts.map((a) => '“' + cleanGlyphs(this.word(a.text)) + '”').join(' / ');
+            const small = el('span', 'alts-list');
+            small.textContent = preview;
+            box.appendChild(small);
+            return box;
+          }
+          // several branches to one place, drawn as one line: each is said on a line of its own, in
+          // the script's order (two that read the same, as they do without hints, are said once)
+          if (e.alts && e.alts.length > 1) {
+            const box = el('span', 'how');
+            let last = null;
+            for (const a of e.alts) {
+              const one = howEl({ kind: a.kind, text: a.text });
+              if (one.textContent === last) continue;
+              last = one.textContent;
+              box.appendChild(one);
+            }
+            return box;
+          }
+          if (e.kind === 'choice') {
+            const s = el('span', 'how');
+            s.textContent = '“' + cleanGlyphs(this.word(e.text)) + '”';
+            return s;
+          }
           if (e.kind === 'if') return prefs.hints ? condEl(e.text) : el('span', 'how', 'depending on what has happened');
           return el('span', 'how', e.kind === 'else' ? 'otherwise' : 'then');
         };
 
+        // Determine which outgoing branch of a gate is currently active given opts.value. The
+        // branches are asked in the script's order, not the drawn lines': an "otherwise" drawn with
+        // an earlier branch to the same place still comes after the conditions written between
+        // them. None is marked where the way out is not drawn (the day ends, or a loop closes), nor
+        // at the block that goes wherever an earlier one said ($nextflow), which no number tells.
+        const activeGateEdge = (n) => {
+          if (n.kind !== 'gate' || !opts.value || n.id === chart.dynNode) return null;
+          for (const b of n.branches || []) {
+            if (b.kind === 'choice') continue;
+            if (b.kind !== 'if' || evalCond(parseCond(b.text), false, opts.value)) return n.outs.find((e) => e.to === b.to) || null;
+          }
+          return null;
+        };
+
         // the card for the block pointed at
         const card = el('div', 'fc-card');
+        card.setAttribute('role', 'region');
+        card.setAttribute('aria-label', tr('Scene'));
         body.appendChild(card);
-        let selected = null;
-        const select = (id) => {
-          if (selected && nodeEls.get(selected)) nodeEls.get(selected).classList.remove('sel');
-          selected = id && nodeEls.has(id) ? id : null;
+
+        const renderCard = () => {
           card.innerHTML = '';
           card.classList.toggle('on', !!selected);
-          route(selected);
           if (!selected) return;
-          id = selected;
+          const id = selected;
           const n = chart.byId.get(id);
-          nodeEls.get(id).classList.add('sel');
           const seen = isSeen.get(id);
+
+          const closeBtn = mkBtn('fc-card-close', '×', { 'aria-label': tr('Close'), title: tr('Close') });
+          closeBtn.addEventListener('click', (ev) => { ev.stopPropagation(); select(null); });
+          card.appendChild(closeBtn);
+
           if (n.kind === 'gate') {
-            if (index === 0) {
-              card.appendChild(el('div', 'fc-zone', 'A turn in the road'));
-              card.appendChild(el('div', 'fc-name', 'The story goes on from here by what has happened so far.'));
-            } else {
-              card.appendChild(el('div', 'fc-zone z-' + chart.nodes[1].zoneKey, t.label));
-              card.appendChild(el('div', 'fc-name', t.note || ''));
-            }
+            card.appendChild(el('div', 'fc-zone', 'A turn in the road'));
+            card.appendChild(el('div', 'fc-name', 'The story goes on from here by what has happened so far.'));
           } else {
-            card.appendChild(el('div', 'fc-zone z-' + n.zoneKey, named(n) ? n.zone || 'Scene' : index === 0 ? 'Scene' : t.label));
-            card.appendChild(el('div', 'fc-name', named(n) ? nameOf(n) : index === 0 ? 'Not yet read.' : 'Not yet opened.'));
+            const zTxt = named(n) ? (n.zone || 'Scene') : index === 0 ? 'Scene' : t.label;
+            const zEl = el('div', 'fc-zone z-' + n.zoneKey);
+            zEl.textContent = (n.num ? n.num + ' · ' : '') + tr(zTxt);
+            card.appendChild(zEl);
+            const nmEl = el('div', 'fc-name');
+            nmEl.textContent = named(n) ? nameOf(n) : tr(index === 0 ? 'Not yet read.' : 'Not yet opened.');
+            card.appendChild(nmEl);
+            if (named(n) && n.extras) {
+              const exEl = el('div', 'fc-endnote');
+              exEl.textContent = extrasBadge(n.extras);
+              card.appendChild(exEl);
+            }
             if (index > 0) card.appendChild(el('div', 'fc-endnote', seen ? 'Read.' : !named(n) ? 'Still closed.'
               : n.play ? 'Open, not yet read.' : 'Open on the game-start page, not yet read.'));
           }
+
           const rows = (title, list) => {
             if (!list.length) return;
             const box = el('div', 'fc-outs');
             if (title) box.appendChild(el('div', 'fc-sub', title));
-            for (const [how, to] of list) {
-              const row = el('div', 'fc-out');
-              const first = how.firstChild;
+            for (const [how, to, isActive] of list) {
+              const row = el('div', 'fc-out' + (isActive ? ' active-branch' : ''));
+              let first = how.firstChild;
+              while (first && first.nodeType === 1 && first.classList.contains('how')) first = first.firstChild;
               if (first && first.nodeType === 3 && first.data) first.data = first.data[0].toUpperCase() + first.data.slice(1);
+              if (isActive) row.appendChild(el('span', 'fc-pill-cur', 'Current path'));
               row.appendChild(how);
               if (to) row.appendChild(to);
               box.appendChild(row);
@@ -1733,68 +2335,171 @@ export class Shell {
           };
           const target = (fid) => {
             const to = chart.byId.get(fid);
-            const b = el('button', 'to', isSeen.get(fid) ? (to.kind === 'gate' ? 'A turn in the road' : nameOf(to)) : to.kind === 'gate' ? 'A turn in the road' : DOTS);
+            const b = mkBtn('to');
+            b.textContent = isSeen.get(fid) ? (to.kind === 'gate' ? tr('A turn in the road') : nameOf(to))
+              : to.kind === 'gate' ? tr('A turn in the road') : DOTS;
             if (!vis.has(fid)) { b.disabled = true; return b; }
-            b.addEventListener('click', (ev) => { ev.stopPropagation(); select(fid); centre(to); });
+            b.addEventListener('click', (ev) => { ev.stopPropagation(); select(fid, true); });
             return b;
           };
+
           // where it leads: a read scene's own choices always; a turn's branches and their conditions with hints
           if (index === 0 && (seen && n.kind === 'scene' ? true : n.kind === 'gate' && prefs.hints)) {
-            rows(n.kind === 'gate' ? 'From here' : '', n.outs.map((e) => [howEl(e), target(e.to)]));
+            const curEdge = n.kind === 'gate' && prefs.hints ? activeGateEdge(n) : null;
+            rows(n.kind === 'gate' ? 'From here' : '', n.outs.map((e) => [howEl(e), target(e.to), e === curEdge]));
           } else if (index > 0 && seen && n.kind === 'scene') {
-            rows('', n.outs.map((e) => [howEl(e), target(e.to)]));
+            rows('', n.outs.map((e) => [howEl(e), target(e.to), false]));
           }
           // how to get to a scene not yet read (hints)
           if (index === 0 && prefs.hints && !seen && n.kind === 'scene') {
             const ways = inEdges.get(id).filter((e) => vis.has(e.from));
             rows('How to get here', ways.map((e) => {
               const how = howEl(e);
-              how.prepend(e.kind === 'choice' ? tr('Choose ') : '');
+              if (e.kind === 'choice' && !(e.alts && e.alts.length > 1)) how.prepend(tr('Choose '));
               const from = chart.byId.get(e.from);
-              const b = el('button', 'to', 'From ' + (from.kind === 'gate' ? 'a turn in the road' : isSeen.get(e.from) ? nameOf(from) : DOTS));
-              b.addEventListener('click', (ev) => { ev.stopPropagation(); select(e.from); centre(from); });
-              return [how, b];
+              const b = mkBtn('to');
+              b.textContent = tr('From ' + (from.kind === 'gate' ? 'a turn in the road' : isSeen.get(e.from) ? nameOf(from) : DOTS));
+              b.addEventListener('click', (ev) => { ev.stopPropagation(); select(e.from, true); });
+              return [how, b, false];
             }));
           }
-          if (index === 0 && prefs.hints && seen && n.sets && n.sets.length) card.appendChild(el('div', 'fc-endnote', 'Reading this counts towards something later.'));
-          // links between the day and the dreams it opens
+          if (index === 0 && prefs.hints && seen && n.sets && n.sets.length) {
+            card.appendChild(el('div', 'fc-endnote', 'Reading this counts towards something later.'));
+          }
+          if (index === 0 && (seen || prefs.hints) && n.guests && n.guests.length) {
+            card.appendChild(el('div', 'fc-endnote guest-note', 'Opens guest art in the Gallery.'));
+          }
+          // links between the day and the dreams it opens (including Dream #2's 2-of-4 threshold)
           const links = [];
-          if (index === 0 && seen && n.opens && n.opens.length) {
-            for (const key of n.opens) {
+          if (index === 0 && (seen || prefs.hints)) {
+            for (const key of n.opens || []) {
               const ti = tabs.findIndex((x, k) => k > 0 && x.chart.byId.has(key));
-              if (ti > 0) links.push(['opens a dream', tabs[ti].chart.byId.get(key).name, ti, key]);
+              if (ti > 0) links.push([tr('opens a dream'), tr(tabs[ti].chart.byId.get(key).name), ti, key]);
+            }
+            for (const req of n.opensNeed || []) {
+              const ti = tabs.findIndex((x, k) => k > 0 && x.chart.byId.has(req.dream));
+              if (ti > 0) {
+                const nowTxt = opts.value ? tr(' (now ' + opts.value(req.var) + ')') : '';
+                links.push([tr('counts toward a dream') + nowTxt, tr(tabs[ti].chart.byId.get(req.dream).name), ti, req.dream]);
+              }
             }
           }
           if (index > 0 && n.openedBy && n.openedBy.length) {
+            const lead = n.openedNeed > 1
+              ? tr('opened by 2 of these in the day') + (opts.value && n.openedVar ? tr(' (now ' + opts.value(n.openedVar) + ')') : '')
+              : tr('opened in the day by');
             for (const fid of n.openedBy) {
               const d = tabs[0].chart.byId.get(fid);
-              if (d) links.push(['opened in the day by', seenOf[0].get(fid) ? d.name || d.title || NONAME : DOTS, 0, fid]);
+              if (d) {
+                const dName = seenOf[0].get(fid) ? cleanGlyphs(tr(this.word(d.name || d.title || NONAME))) : DOTS;
+                links.push([lead, dName, 0, fid]);
+              }
             }
           }
           rows('', links.map(([how, label, ti, id2]) => {
-            const b = el('button', 'to', label);
-            b.addEventListener('click', (ev) => { ev.stopPropagation(); show(ti, id2); });
-            return [el('span', 'how', how), b];
+            const b = mkBtn('to');
+            b.textContent = label;
+            b.addEventListener('click', (ev) => {
+              ev.stopPropagation();
+              // If jumping back to a Day scene hidden by fog, reveal the full chart instead of silently dropping to fit()
+              if (ti === 0 && tabs[0].fog && !prefs.all && !seenOf[0].get(id2)) {
+                prefs.all = true;
+                if (opts.savePrefs) opts.savePrefs();
+                this.toast('Revealed the full chart to show that scene.');
+              }
+              show(ti, id2);
+            });
+            const hSpan = el('span', 'how');
+            hSpan.textContent = how;
+            return [hSpan, b, false];
           }));
           if (seen && n.ends) card.appendChild(el('div', 'fc-endnote', 'The day can end here.'));
-          // (a story with a block of its own to play, the special story, is read from here the first time too)
           if (n.kind === 'scene' && opts.canReplay && (seen || (n.play && named(n)))) {
-            const b = el('button', 'hm-link', seen ? 'Read this scene again' : 'Read this scene');
-            b.addEventListener('click', (ev) => { ev.stopPropagation(); ctl.done({ replay: n.scene, play: n.play, first: !seen }); });
+            const b = mkBtn('hm-link', seen ? 'Read this scene again' : 'Read this scene');
+            b.addEventListener('click', (ev) => {
+              ev.stopPropagation();
+              ctl.done({ replay: n.scene, play: n.play, first: !seen, state: { tab: index, selected, tx, ty, z } });
+            });
             card.appendChild(b);
           }
+        };
+
+        const select = (id, panTo = false) => {
+          if (selected && nodeEls.get(selected)) nodeEls.get(selected).classList.remove('sel');
+          const wasOpen = !!selected;
+          selected = id && nodeEls.has(id) ? id : null;
+          if (selected) nodeEls.get(selected).classList.add('sel');
+          renderCard();
+          route(selected);
+          if (selected) {
+            const n = chart.byId.get(selected);
+            if (panTo) centre(n);
+            else ensureVisible(n);
+          } else if (wasOpen) {
+            apply();
+          }
+        };
+
+        // ---- Hover tooltip & immediate-edge preview (pointer mouse/pen)
+        const clearHover = () => {
+          if (!hoveredId) return;
+          hoveredId = null;
+          tip.classList.remove('on');
+          for (const [e, path] of edgeEls) {
+            if (path.classList.contains('hov')) {
+              path.classList.remove('hov');
+              if (!selected && !routeLinks.has(e.from + '>' + e.to)) path.removeAttribute('marker-end');
+            }
+          }
+        };
+        const showHover = (g, ev) => {
+          const id = g.dataset.id;
+          const n = chart.byId.get(id);
+          if (!n) return;
+          if (hoveredId !== id) {
+            clearHover();
+            hoveredId = id;
+            const seen = isSeen.get(id);
+            const titleText = n.kind === 'gate' ? tr('A turn in the road') : named(n) ? nameOf(n) : tr('Not yet read.');
+            const zoneText = n.kind === 'gate' ? '' : named(n) && n.zone ? tr(n.zone) : '';
+            const extraText = named(n) && n.extras ? ' · ' + extrasBadge(n.extras) : '';
+            tip.innerHTML = '';
+            if (zoneText) {
+              const tz = el('span', 'fc-tip-z z-' + n.zoneKey);
+              tz.textContent = zoneText + extraText;
+              tip.appendChild(tz);
+            }
+            const tn = el('span', 'fc-tip-n');
+            tn.textContent = titleText;
+            tip.appendChild(tn);
+            tip.classList.add('on');
+            if (!selected) {
+              for (const [e, path] of edgeEls) {
+                if (e.from === id || e.to === id) {
+                  path.classList.add('hov');
+                  path.setAttribute('marker-end', 'url(#fc-arr-hov)');
+                }
+              }
+            }
+          }
+          const [lx, ly] = local(ev);
+          const x = Math.min(VW - 290, Math.max(14, lx + 16));
+          const y = ly > VH - 90 ? ly - 64 : ly + 18;
+          tip.style.transform = 'translate(' + x.toFixed(0) + 'px,' + y.toFixed(0) + 'px)';
         };
 
         // One pointer drags the chart about, or chooses what it lets go on. Two fingers move it
         // with them and bring it closer or further as they part or meet.
         let drag = null, pinch = null;
-        const down = new Map();     // the pointers that are down, by id: where each is
+        const down = new Map();
         const two = () => {
           const [a, b] = [...down.values()];
           return { d: Math.hypot(a[0] - b[0], a[1] - b[1]), x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2 };
         };
         view.addEventListener('pointerdown', (e) => {
           if (e.button !== 0) return;
+          if (e.target.closest('.fc-topbar, .fc-mini-wrap, .fc-keybox')) return;
+          clearHover();
           const [x, y] = local(e);
           down.set(e.pointerId, [x, y]);
           view.setPointerCapture(e.pointerId);
@@ -1813,21 +2518,29 @@ export class Shell {
             pinch = now;
             return;
           }
-          if (!drag) return;
-          const [x, y] = local(e);
-          if (!drag.moved && Math.hypot(x - drag.x, y - drag.y) < 5) return;
-          drag.moved = true;
-          view.classList.add('drag');
-          tx = drag.tx + x - drag.x;
-          ty = drag.ty + y - drag.y;
-          apply();
+          if (drag) {
+            const [x, y] = local(e);
+            if (!drag.moved && Math.hypot(x - drag.x, y - drag.y) < 5) return;
+            drag.moved = true;
+            clearHover();
+            view.classList.add('drag');
+            tx = drag.tx + x - drag.x;
+            ty = drag.ty + y - drag.y;
+            apply();
+            return;
+          }
+          if (e.pointerType !== 'touch') {
+            const g = e.target.closest ? e.target.closest('.fc-n') : null;
+            if (g) showHover(g, e);
+            else clearHover();
+          }
         });
+        view.addEventListener('pointerleave', clearHover);
         const up = (e) => {
           down.delete(e.pointerId);
           if (pinch) {
             if (down.size >= 2) { pinch = two(); return; }
             pinch = null;
-            // the finger that stays goes on dragging; letting it go chooses nothing
             const rest = [...down.values()][0];
             drag = rest ? { x: rest[0], y: rest[1], tx, ty, moved: true, target: view } : null;
             if (!rest) view.classList.remove('drag');
@@ -1836,7 +2549,7 @@ export class Shell {
           if (!drag) return;
           if (!drag.moved) {
             const g = drag.target.closest ? drag.target.closest('.fc-n') : null;
-            select(g ? g.dataset.id : null);
+            select(g ? g.dataset.id : null, false);
           }
           drag = null;
           view.classList.remove('drag');
@@ -1844,51 +2557,265 @@ export class Shell {
         view.addEventListener('pointerup', up);
         view.addEventListener('pointercancel', up);
         view.addEventListener('wheel', (e) => {
+          if (e.target.closest('.fc-card, .fc-keybox')) return;
           e.preventDefault();
           const [x, y] = local(e);
           zoomAt(Math.exp(-e.deltaY * 0.0016), x, y);
         }, { passive: false });
 
-        const toolsLeft = el('div', 'fc-tools left');
-        const tools = el('div', 'fc-tools');
-        const here = chart.byId.get(t.current);
-        if (here && vis.has(here.id)) toolsLeft.appendChild(ctl.nav(el('button', 'fc-tool', 'Where I am'), () => { centre(here, Math.max(z, 0.85)); select(here.id); }));
-        toolsLeft.appendChild(ctl.nav(el('button', 'fc-tool', 'Fit'), () => fit()));
-        body.appendChild(toolsLeft);
-        if (t.fog) {
-          const toggle = (key, label, title) => {
-            const b = el('button', 'fc-tool fc-switch' + (prefs[key] ? ' set' : ''), label);
-            b.title = tr(title);
-            tools.appendChild(ctl.nav(b, () => { prefs[key] = !prefs[key]; if (opts.savePrefs) opts.savePrefs(); show(index, selected); }));
-          };
-          toggle('all', 'Everything', 'Draw the whole chart, or only what has been reached');
-          toggle('hints', 'Hints', 'Say in plain words what each branch needs, and how to reach scenes not yet read');
+        // ---- Symbol Legend popover card (toggled by "Key")
+        const keyBox = el('div', 'fc-keybox');
+        keyBox.hidden = !showKey;
+        const kbHead = el('div', 'fc-keybox-head');
+        kbHead.appendChild(el('span', 'fc-sub', 'Key'));
+        const kbClose = mkBtn('fc-card-close small', '×', { 'aria-label': tr('Close'), title: tr('Close') });
+        kbHead.appendChild(kbClose);
+        keyBox.appendChild(kbHead);
+        const keyItems = [
+          ['seen', 'Read scene'],
+          ['unseen', 'Unread scene'],
+          ...(index > 0 ? [['open', 'Open, not yet read']] : []),
+          ...(index === 0 ? [
+            ['gate', 'Turn in the road (flag check)'],
+            ['ifedge', 'Branch by flags'],
+            ['endmark', 'Day can end here'],
+            ['dream', 'Opens a dream'],
+            ['guest', 'Opens guest art'],
+            ['amber', 'Where I am / Guide'],
+            ['rin', 'Leads here'],
+            ['rout', 'Leads on'],
+          ] : []),
+        ];
+        const keyGrid = el('div', 'fc-keybox-grid');
+        for (const [kind, label] of keyItems) {
+          const item = el('div', 'fc-key-item');
+          item.appendChild(el('span', 'fc-sym ' + kind));
+          item.appendChild(el('span', null, label));
+          keyGrid.appendChild(item);
         }
-        body.appendChild(tools);
+        keyBox.appendChild(keyGrid);
+        body.appendChild(keyBox);
+
+        // ---- Bottom accessible toolbar (role="toolbar", focusgroup="toolbar wrap")
+        const toolbar = el('div', 'fc-toolbar');
+        toolbar.setAttribute('role', 'toolbar');
+        toolbar.setAttribute('aria-label', tr('Flowchart controls'));
+        toolbar.setAttribute('aria-controls', 'fc-view');
+        toolbar.setAttribute('focusgroup', 'toolbar wrap');
+
+        const grpLeft = el('div', 'fc-tb-group');
+        grpLeft.setAttribute('role', 'group');
+        grpLeft.setAttribute('aria-label', tr('View'));
+        const here = chart.byId.get(t.current);
+        if (here && vis.has(here.id)) {
+          const bHere = mkBtn('fc-tool', 'Where I am');
+          bHere.addEventListener('click', () => { select(here.id, false); centre(here, Math.max(z, 0.92)); });
+          grpLeft.appendChild(bHere);
+        }
+        const bFit = mkBtn('fc-tool', 'Fit');
+        bFit.addEventListener('click', () => { fit(); announce(tr('Fit')); });
+        grpLeft.appendChild(bFit);
+
+        const bZoomOut = mkBtn('fc-tool icon', '−', { 'aria-label': tr('Zoom out'), title: tr('Zoom out') });
+        bZoomOut.addEventListener('click', () => zoomAt(1 / 1.25, clearCenterX(), VH / 2));
+        zoomReadout = el('span', 'fc-zoom-pct');
+        const bZoomIn = mkBtn('fc-tool icon', '+', { 'aria-label': tr('Zoom in'), title: tr('Zoom in') });
+        bZoomIn.addEventListener('click', () => zoomAt(1.25, clearCenterX(), VH / 2));
+        grpLeft.append(bZoomOut, zoomReadout, bZoomIn);
+
+        let unreadIdx = -1;
+        let bUnread = null;
+        let bUnreadNext = null;
+        if (t.fog) {
+          const unreadLabel = frontierList.length ? tr('Unread') + ' (' + frontierList.length + ')' : tr('Unread');
+          bUnread = mkBtn('fc-tool fc-switch', undefined, {
+            'aria-pressed': unreadOn ? 'true' : 'false',
+            title: tr('Show or jump to unread scenes just ahead'),
+          });
+          bUnread.textContent = unreadLabel;
+          world.classList.toggle('show-unread', unreadOn);
+          const stepUnread = () => {
+            if (!frontierList.length) {
+              this.toast('All reached scenes have been read.');
+              return;
+            }
+            if (!unreadOn) {
+              unreadOn = true;
+              bUnread.setAttribute('aria-pressed', 'true');
+              world.classList.add('show-unread');
+              if (bUnreadNext) bUnreadNext.hidden = frontierList.length <= 1;
+              if (view._miniWrap) view._miniWrap.repaint();
+            }
+            unreadIdx = (unreadIdx + 1) % frontierList.length;
+            const targetNode = frontierList[unreadIdx];
+            select(targetNode.id, false);
+            centre(targetNode, Math.max(z, 0.92));
+            announce((unreadIdx + 1) + ' / ' + frontierList.length);
+          };
+          bUnread.addEventListener('click', () => {
+            if (!frontierList.length) {
+              this.toast('All reached scenes have been read.');
+              return;
+            }
+            unreadOn = !unreadOn;
+            bUnread.setAttribute('aria-pressed', unreadOn ? 'true' : 'false');
+            world.classList.toggle('show-unread', unreadOn);
+            if (bUnreadNext) bUnreadNext.hidden = !unreadOn || frontierList.length <= 1;
+            if (view._miniWrap) view._miniWrap.repaint();
+            if (unreadOn) {
+              unreadIdx = 0;
+              const targetNode = frontierList[0];
+              select(targetNode.id, false);
+              centre(targetNode, Math.max(z, 0.92));
+              announce('1 / ' + frontierList.length);
+            }
+          });
+          grpLeft.appendChild(bUnread);
+          bUnreadNext = mkBtn('fc-tool icon', '›', { 'aria-label': tr('Next unread'), title: tr('Next unread') });
+          bUnreadNext.hidden = !unreadOn || frontierList.length <= 1;
+          bUnreadNext.addEventListener('click', stepUnread);
+          grpLeft.appendChild(bUnreadNext);
+          bUnread._step = stepUnread;
+        }
+        toolbar.appendChild(grpLeft);
+
+        const grpRight = el('div', 'fc-tb-group');
+        grpRight.setAttribute('role', 'group');
+        grpRight.setAttribute('aria-label', tr('Options'));
+        if (t.fog) {
+          const bAll = mkBtn('fc-tool fc-switch', 'Everything', {
+            'aria-pressed': prefs.all ? 'true' : 'false',
+            title: tr('Draw the whole chart, or only what has been reached'),
+          });
+          bAll.addEventListener('click', () => {
+            prefs.all = !prefs.all;
+            if (opts.savePrefs) opts.savePrefs();
+            // Preserve exact viewport (tx, ty, z) and selection when toggling Everything!
+            show(index, selected, { tx, ty, z });
+          });
+          grpRight.appendChild(bAll);
+
+          const bHints = mkBtn('fc-tool fc-switch', 'Hints', {
+            'aria-pressed': prefs.hints ? 'true' : 'false',
+            title: tr('Say in plain words what each branch needs, and how to reach scenes not yet read'),
+          });
+          bHints.addEventListener('click', () => {
+            prefs.hints = !prefs.hints;
+            bHints.setAttribute('aria-pressed', prefs.hints ? 'true' : 'false');
+            if (opts.savePrefs) opts.savePrefs();
+            // Toggle Hints WITHOUT rebuilding the SVG or losing pan/zoom!
+            for (const [nid, g] of nodeEls) {
+              const n = chart.byId.get(nid);
+              if (n.kind !== 'scene' || isSeen.get(nid)) continue;
+              const opensDream = (n.opens && n.opens.length) || (n.opensNeed && n.opensNeed.length);
+              const opensGuest = n.guests && n.guests.length;
+              g.querySelectorAll('.opensmark.soft, .guestmark.soft').forEach((m) => m.remove());
+              if (prefs.hints) {
+                if (opensDream) g.appendChild(svg('circle', { class: 'opensmark soft', cx: n.w - 11, cy: 11, r: 4.2 }));
+                if (opensGuest) {
+                  const gy = opensDream ? 24 : 11;
+                  g.appendChild(svg('rect', { class: 'guestmark soft', x: n.w - 14.2, y: gy - 3.2, width: 6.4, height: 6.4, transform: 'rotate(45 ' + (n.w - 11) + ' ' + gy + ')' }));
+                }
+              }
+            }
+            renderCard();
+          });
+          grpRight.appendChild(bHints);
+        }
+        const sep = el('span', 'fc-tb-sep');
+        sep.setAttribute('role', 'separator');
+        sep.setAttribute('aria-orientation', 'vertical');
+        if (t.fog) grpRight.appendChild(sep);
+        const bKey = mkBtn('fc-tool fc-switch', 'Key', {
+          'aria-pressed': showKey ? 'true' : 'false',
+          title: tr('Show or hide the chart key'),
+        });
+        const setKeyOpen = (on) => {
+          showKey = on;
+          keyBox.hidden = !on;
+          bKey.setAttribute('aria-pressed', on ? 'true' : 'false');
+          view.classList.toggle('key-open', on);
+        };
+        view.classList.toggle('key-open', showKey);
+        bKey.addEventListener('click', () => setKeyOpen(!showKey));
+        kbClose.addEventListener('click', () => setKeyOpen(false));
+        grpRight.appendChild(bKey);
+        toolbar.appendChild(grpRight);
+        body.appendChild(toolbar);
+        const toolbarKey = wireToolbar(toolbar);
+        // A button of the bar that the mouse or a finger chose does not keep the focus: with it there,
+        // Left and Right would go to the bar and no longer move the chart. (A click made from the
+        // keyboard has no count of clicks, and leaves the focus where it is.)
+        toolbar.addEventListener('click', (e) => {
+          const b = e.detail > 0 && e.target.closest ? e.target.closest('button') : null;
+          if (b) b.blur();
+        });
+
         ctl.items.push(backBtn);
-        keys = (e) => {
+        // `native` is the key as the browser gave it (`e` may be one the reader has set to stand for another)
+        keys = (e, native) => {
+          const active = document.activeElement;
+          const inInput = active && active.tagName === 'INPUT';
+          const inToolbar = active && active.closest && !!active.closest('[role="toolbar"]');
+          if (inInput) return active === searchIn && searchKey(native || e) ? true : 'pass';
+          if (e.key === 'Escape') {
+            if (showKey) { setKeyOpen(false); return true; }
+            if (selected) { select(null); return true; }
+            return false;
+          }
+          if (e.key === 'Tab') return 'pass';
+          // in the bar, Left, Right, Home and End go from one button to another: by the browser's own
+          // doing where it has that, and by the bar's otherwise
+          if (inToolbar && (e.key === 'ArrowLeft' || e.key === 'ArrowRight' || e.key === 'Home' || e.key === 'End')) {
+            return toolbarKey ? toolbarKey(e.key) || 'pass' : 'pass';
+          }
+          if (active && active.tagName === 'BUTTON' && (e.key === 'Enter' || e.key === ' ')) return 'pass';
           const step = 110;
           switch (e.key) {
             case 'ArrowLeft': tx += step; break;
             case 'ArrowRight': tx -= step; break;
             case 'ArrowUp': ty += step; break;
             case 'ArrowDown': ty -= step; break;
-            case '+': case '=': zoomAt(1.2, VW / 2, VH / 2); return true;
-            case '-': case '_': zoomAt(1 / 1.2, VW / 2, VH / 2); return true;
-            case 'Tab': show((index + 1) % tabs.length); return true;
+            case '+': case '=': zoomAt(1.2, clearCenterX(), VH / 2); return true;
+            case '-': case '_': zoomAt(1 / 1.2, clearCenterX(), VH / 2); return true;
+            case '0': fit(); return true;
+            case '/': searchIn.focus(); searchIn.select(); return true;
+            case 'h': case 'H': if (here && vis.has(here.id)) { select(here.id, false); centre(here, Math.max(z, 0.92)); return true; } return false;
+            case 'u': case 'U': if (bUnread && bUnread._step) { bUnread._step(); return true; } return false;
             default: return false;
           }
           apply();
           return true;
         };
 
-        const target = focus && nodeEls.has(focus) ? chart.byId.get(focus) : here && vis.has(here.id) ? here : null;
-        if (target) { centre(target, Math.max(minZ, 0.85)); select(target.id); }
-        else fit();
+        if (keepView) {
+          z = Math.min(maxZ, Math.max(minZ, keepView.z));
+          tx = keepView.tx;
+          ty = keepView.ty;
+          if (focus && nodeEls.has(focus)) {
+            selected = focus;
+            nodeEls.get(selected).classList.add('sel');
+            renderCard();
+            route(selected);
+          }
+          apply();
+        } else {
+          const target = focus && nodeEls.has(focus) ? chart.byId.get(focus) : here && vis.has(here.id) ? here : null;
+          if (target) {
+            select(target.id, false);
+            centre(target, Math.max(minZ, 0.92));
+          } else {
+            fit();
+          }
+        }
       };
 
-      ctl.onKey = (e) => (keys ? keys(e) : false);
-      ctl.ready = () => show(0);
+      ctl.onKey = (e, native) => (keys ? keys(e, native) : false);
+      ctl.ready = () => {
+        const rs = opts.restore;
+        if (rs && tabs[rs.tab]) show(rs.tab, rs.selected, { tx: rs.tx, ty: rs.ty, z: rs.z });
+        else show(0);
+      };
     });
   }
 

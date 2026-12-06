@@ -55,21 +55,29 @@ export function choiceBack(src, refSrc) {
   const byKey = new Map();
   for (const s of choiceSets(src)) { if (!byKey.has(s.key)) byKey.set(s.key, []); byKey.get(s.key).push(s.texts); }
   const seen = new Map(), exact = new Map(), all = [];
-  const tidy = (x) => String(x).replace(/^[\s\u3000]+|[\s\u3000]+$/g, '');
+  const tidy = (x) => String(x).replace(/^[\s\u3000]+|[\s\u3000]+$/g, '').replace(/\|/g, '…').replace(/\^/g, ' ');
+  const stripNum = (x) => String(x).replace(/^[\s\u3000]*[0-9０-９]+\s*[.,、．)]\s*/, '');
   for (const s of choiceSets(refSrc)) {
     const k = seen.get(s.key) || 0;
     seen.set(s.key, k + 1);
     const own = (byKey.get(s.key) || [])[k];
     if (!own || own.length !== s.texts.length) continue;
     s.texts.forEach((ref, i) => {
+      const val = tidy(own[i]);
+      const bareVal = tidy(stripNum(own[i]));
       const key = squash([ref]);
-      if (!exact.has(key)) exact.set(key, tidy(own[i]));
-      all.push([ref, tidy(own[i])]);
+      if (!exact.has(key)) exact.set(key, val);
+      const bareRef = stripNum(ref);
+      for (const variant of [bareRef, tidy(bareRef)]) {
+        const bk = squash([variant]);
+        if (bk && !exact.has(bk)) exact.set(bk, bareVal);
+      }
+      all.push([ref, val]);
     });
   }
   const near = new Map();
   return {
-    exact: (text) => exact.get(squash([text])) || null,
+    exact: (text) => exact.get(squash([text])) || exact.get(squash([tidy(stripNum(text))])) || null,
     // the walkthrough writes a choice in its own words: the closest of the reference's
     near: (text) => {
       if (near.has(text)) return near.get(text);
