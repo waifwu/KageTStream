@@ -10,6 +10,7 @@ import { cleanLabel } from './text.js';
 const pageTitle = (name) => cleanLabel(name).replace(/[■□]/g, '').replace(/\s+/g, ' ').trim().replace(/^[・\s]+|[・\s]+$/g, '');
 import { parseFlow, layoutFlow, sideStories, simulateDay, SPECIAL } from './flowchart-model.js';
 import { similarity } from './guide.js';
+import { titleSky } from './title-sky.js';
 import { findSkin } from './skins.js';
 
 export class UI {
@@ -119,7 +120,7 @@ export class UI {
     if (skin.kind === 'title') {
       const entries = skin.items.filter((i) => i.action || has(i.no));
       for (;;) {
-        const r = await shell.gameTitle({ items: entries, secret: skin.secret && has(skin.secret.no) ? skin.secret : null, note: skin.note });
+        const r = await shell.gameTitle({ sky: titleSky(this.engine), items: entries, secret: skin.secret && has(skin.secret.no) ? skin.secret : null, note: skin.note });
         if (r === 'config') { await this.host.openConfig(); continue; }
         if (r === 'gallery') { await this.gallery(); continue; }
         return r;
@@ -682,6 +683,7 @@ export class UI {
     }
     const prefs = this.host.flowPrefs;
     const r = await shell.flowchart(tabs, {
+      days: this.host.dayHistory(), today: e.dayPath,
       canReplay: true, value: flag, prefs, savePrefs: this.host.saveFlowPrefs, unlocked: all, restore,
     });
     if (r && r.replay) {

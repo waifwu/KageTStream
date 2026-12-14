@@ -159,7 +159,6 @@ export class Engine {
     this.autoPace = 1;
     this.skipMode = false;
     this.autoMode = false;
-    this.currentFlow = null;
 
     this.warned = new Set();
     this.ended = false;
@@ -222,6 +221,8 @@ export class Engine {
     this.bgm = null;
     this.waveLoop = null;
     this.skipMode = false;
+    this.currentFlow = null;
+    this.dayPath = null;
     this.replaying = false;
     this.replayFirst = false;       // the story replayed has not been read before
     this.replayStop = null;         // a block replayed ends when it reaches this label
@@ -614,6 +615,16 @@ export class Engine {
   markLabel(name) {
     if (this.host.onLabel) this.host.onLabel(name);
     if (name.charCodeAt(0) === 102 && /^f\d+$/.test(name)) this.currentFlow = name;   // "f<N>": a block of the day's flow
+    // Keep immutable paths so a save or a jump back through the text restores
+    // exactly the decisions up to that page. Scene replays never count as days.
+    if (!this.replaying) {
+      if (name === 'f500') this.dayPath = [name];
+      else if (this.dayPath && name === 'endofplay') {
+        this.host.onDayComplete?.(this.dayPath);
+        this.dayPath = null;
+      } else if (this.dayPath && name === this.currentFlow) this.dayPath = [...this.dayPath, name];
+      else if (name === 'title' || name === 'twilight') this.dayPath = null;
+    }
     if (!this.labelLog.has(name)) { this.labelLog.add(name); this.globalsDirty = true; }
   }
   logFile(file) {
@@ -1013,7 +1024,7 @@ export class Engine {
       waveLoop: this.waveLoop,
       saveon: this.saveon,
       lastTilde: this.lastTilde,
-      flow: this.currentFlow,
+      flow: this.currentFlow, dayPath: this.dayPath || undefined,
       stop: this.replayStop || undefined,
     };
     if (page && text.mark) text.mark(this.snapshot);
@@ -1066,6 +1077,7 @@ export class Engine {
     this.saveon = snap.saveon;
     this.lastTilde = snap.lastTilde || 0;
     this.currentFlow = snap.flow || null;
+    this.dayPath = Array.isArray(snap.dayPath) ? snap.dayPath : null;
     this.replayStop = snap.stop || null;
     this.textMode = !!snap.textMode;
     this.cursors = [null, null];

@@ -6,7 +6,9 @@
 // so the engine can simply await it from wherever it is waiting.
 
 import { parseCond, evalCond, reachableRoute, cleanGlyphs } from './flowchart-model.js';
+import { drawDayView } from './flowchart-views.js';
 import { t, when as whenJa } from './i18n.js';
+import { decorateTitle } from './title-sky.js';
 import { titleX } from './skins.js';
 import { SLOTS, keyOf, keyName, slotsOf, assign, clear, resetBindings, isDefault, bindable, actionLabel, pageKey } from './keys.js';
 
@@ -766,11 +768,12 @@ export class Shell {
   // ---------------------------------------------------------------- the game's own menus
   // The title: its entries along the foot of the picture, where the game has them.
   // items: [{ no, label, cx }] (cx of 640); secret: { no, x, y, w, h } of 640 x 480. Resolves to a button number.
-  gameTitle({ items, secret, note }) {
+  gameTitle({ items, secret, note, sky }) {
     return this.openLayer('clear gtitle', (layer, ctl) => {
       ctl.sticky = true;
       const rule = el('div', 'rulecursor');
       layer.appendChild(rule);
+      if (sky) decorateTitle(layer, sky);
       // At 16:9 the picture is a wider one made from the game's (skins.js): its entries stand
       // across the whole of it, and the line of capitals along its top, which could not be made
       // wider with the rest, is set here.
@@ -1609,6 +1612,19 @@ export class Shell {
       let keys = null;
       let showKey = false;
       let unreadOn = false;
+      const modes = { overview: 'Overview', explore: 'Explore', history: 'History', map: 'Full map' };
+      let mode = Object.keys(modes).includes(prefs.view) ? prefs.view : 'overview';
+      let dayFocus = null;
+      let trace = [];
+      const changeMode = (next, id, trail = []) => {
+        mode = next;
+        trace = trail;
+        if (prefs.view !== next) {
+          prefs.view = next;
+          opts.savePrefs?.();
+        }
+        show(0, id);
+      };
 
       // what has been read, per tab: a gate counts as passed when the story has been on both sides of it
       const seenOf = tabs.map((t) => {
@@ -1626,9 +1642,12 @@ export class Shell {
         return m;
       });
 
+      // Entering a scene reveals its name without counting it as read or enabling replay.
+      const dayNamed = id => id === tabs[0].current || seenOf[0].get(id);
       const show = (index, focus, keepView = null) => {
         const t = tabs[index], chart = t.chart, isSeen = seenOf[index];
-        const named = (n) => isSeen.get(n.id) || (t.open && t.open.has(n.id));
+        if (index !== 0) trace = [];
+        const named = n => index === 0 ? dayNamed(n.id) : isSeen.get(n.id) || t.open?.has(n.id);
         const nameOf = (n) => cleanGlyphs(tr(this.word(n.name || n.title || NONAME)));
         const inEdges = new Map(chart.nodes.map((n) => [n.id, []]));
         for (const e of chart.edges) inEdges.get(e.to).push(e);
@@ -1683,11 +1702,335 @@ export class Shell {
           if (chart.nodes.length) { vis.add(chart.nodes[0].id); from.push(chart.nodes[0]); }
           for (const n of from) { vis.add(n.id); for (const e of n.outs) reach(e.to); }
         }
+        if (chart.byId.has(t.current)) vis.add(t.current);
         const routeLinks = new Set();
         const onRoute = new Set(t.route || []);
         if (t.route) {
           for (const id of t.route) vis.add(id);
           for (let i = 0; i + 1 < t.route.length; i++) routeLinks.add(t.route[i] + '>' + t.route[i + 1]);
+        }
+
+        let selected = null, select, tx = 0, ty = 0, z = 1;
+        body.classList.toggle('day-view', index === 0);
+        if (index === 0) {
+          const bar = el('div', 'fc-modes');
+          bar.setAttribute('role', 'group');
+          bar.setAttribute('aria-label', tr('The day'));
+          for (const [key, label] of Object.entries(modes)) {
+            const button = mkBtn('fc-mode', label, { 'aria-pressed': String(key === mode) });
+            button.onclick = ev => {
+              changeMode(key, selected || dayFocus);
+              if (!ev.detail) body.querySelector('.fc-mode[aria-pressed=true]').focus();
+            };
+            bar.append(button);
+          }
+          body.append(bar);
+        }
+
+        // ---- conditions in plain words (hints): same-day vs persistent, live evaluation, weights, expandable list
+        const refTo = (fid, varName) => {
+          const d = chart.byId.get(fid);
+          const seen = isSeen.get(fid);
+          const wt = varName && chart.setWeights && chart.setWeights.get(varName)?.get(fid);
+          const baseLbl = named(d) ? (d.kind === 'gate' ? tr('A turn in the road') : nameOf(d)) : DOTS;
+          const label = wt && wt > 1 ? baseLbl + ' (+' + wt + ')' : baseLbl;
+          if (!vis.has(fid)) {
+            const sp = el('span', 'ref hidden');
+            sp.textContent = label;
+            return sp;
+          }
+          const b = mkBtn('ref' + (seen ? ' done' : ''), undefined);
+          b.textContent = label;
+          b.addEventListener('click', (ev) => { ev.stopPropagation(); select(fid, true); });
+          return b;
+        };
+        const condEl = (text) => {
+          const box = el('span', 'how');
+          const terms = parseCond(text);
+          terms.forEach((term, k) => {
+            if (k) box.append(tr(' and '));
+            const wrapSpan = el('span', 'cond-term');
+            const met = opts.value ? evalCond([term], false, opts.value) : null;
+            if (met !== null) {
+              const mark = el('span', 'cond-mark ' + (met ? 'met' : 'unmet'));
+              mark.textContent = met ? '✓ ' : '○ ';
+              wrapSpan.appendChild(mark);
+            }
+            const spec = chart.specialVars && chart.specialVars[term.name];
+            const up = term.op === '>=' || term.op === '>';
+            const down = term.op === '<' || term.op === '<=';
+            const least = term.op === '>' ? term.n + 1 : term.n;
+            const most = term.op === '<' ? term.n : term.n + 1;
+            const sameDay = chart.resets && chart.resets.has(term.name);
+            if (spec && spec.kind === 'night') {
+              const phrase = up ? 'after reaching Night at least once' : down ? 'before reaching Night' : 'depending on ';
+              const btn = vis.has(spec.node) ? mkBtn('ref', phrase) : el('span', 'ref hidden', phrase);
+              if (btn.tagName === 'BUTTON') btn.addEventListener('click', (ev) => { ev.stopPropagation(); select(spec.node, true); });
+              wrapSpan.appendChild(btn);
+            } else if (spec && spec.kind === 'quiz') {
+              const phrase = up ? 'after passing the quiz' : down ? 'if the quiz was not passed' : 'depending on ';
+              const btn = vis.has(spec.node) ? mkBtn('ref', phrase) : el('span', 'ref hidden', phrase);
+              if (btn.tagName === 'BUTTON') btn.addEventListener('click', (ev) => { ev.stopPropagation(); select(spec.node, true); });
+              wrapSpan.appendChild(btn);
+            } else {
+              const setters = (chart.setters.get(term.name) || []).filter((fid) => chart.byId.has(fid) && chart.byId.get(fid).kind === 'scene');
+              const many = up ? least > 1 : down ? most > 1 : true;
+              wrapSpan.append(tr(up ? (many ? 'after ' + least + ' of ' : 'after ') : down ? (many ? 'with fewer than ' + most + ' of ' : 'before ') : 'depending on '));
+              if (!setters.length) wrapSpan.append(tr('something outside the day'));
+              else {
+                const renderList = (expanded) => {
+                  const listSpan = el('span', 'cond-list');
+                  const shown = expanded ? setters : setters.slice(0, 5);
+                  shown.forEach((fid, n) => { if (n) listSpan.append(tr(many ? ', ' : ' or ')); listSpan.appendChild(refTo(fid, term.name)); });
+                  if (setters.length > 5) {
+                    const moreTxt = expanded ? tr('Show less') : tr(' and ' + (setters.length - 5) + ' more');
+                    if (expanded || /^\s/.test(moreTxt)) listSpan.append(' ');
+                    const moreBtn = mkBtn('ref more');
+                    moreBtn.textContent = moreTxt.trim();
+                    moreBtn.addEventListener('click', (ev) => {
+                      ev.stopPropagation();
+                      listSpan.replaceWith(renderList(!expanded));
+                    });
+                    listSpan.appendChild(moreBtn);
+                  }
+                  return listSpan;
+                };
+                wrapSpan.appendChild(renderList(false));
+              }
+              if (sameDay) wrapSpan.append(tr(' (same day)'));
+              if (many && opts.value) wrapSpan.append(tr(' (now ' + opts.value(term.name) + ')'));
+            }
+            box.appendChild(wrapSpan);
+          });
+          return box;
+        };
+        const howEl = (e) => {
+          if (e.alts && e.alts.length > 1 && e.alts.every((a) => a.kind === 'choice')) {
+            const box = el('span', 'how');
+            box.append(tr('Any of ' + e.alts.length + ' choices') + ': ');
+            const preview = e.alts.map((a) => '“' + cleanGlyphs(this.word(a.text)) + '”').join(' / ');
+            const small = el('span', 'alts-list');
+            small.textContent = preview;
+            box.appendChild(small);
+            return box;
+          }
+          // several branches to one place, drawn as one line: each is said on a line of its own, in
+          // the script's order (two that read the same, as they do without hints, are said once)
+          if (e.alts && e.alts.length > 1) {
+            const box = el('span', 'how');
+            let last = null;
+            for (const a of e.alts) {
+              const one = howEl({ kind: a.kind, text: a.text });
+              if (one.textContent === last) continue;
+              last = one.textContent;
+              box.appendChild(one);
+            }
+            return box;
+          }
+          if (e.kind === 'choice') {
+            const s = el('span', 'how');
+            s.textContent = '“' + cleanGlyphs(this.word(e.text)) + '”';
+            return s;
+          }
+          if (e.kind === 'if') return prefs.hints ? condEl(e.text) : el('span', 'how', 'depending on what has happened');
+          return el('span', 'how', e.kind === 'else' ? 'otherwise' : 'then');
+        };
+
+        // Determine which outgoing branch of a gate is currently active given opts.value. The
+        // branches are asked in the script's order, not the drawn lines': an "otherwise" drawn with
+        // an earlier branch to the same place still comes after the conditions written between
+        // them. None is marked where the way out is not drawn (the day ends, or a loop closes), nor
+        // at the block that goes wherever an earlier one said ($nextflow), which no number tells.
+        const activeGateEdge = (n) => {
+          if (n.kind !== 'gate' || !opts.value || n.id === chart.dynNode) return null;
+          for (const b of n.branches || []) {
+            if (b.kind === 'choice') continue;
+            if (b.kind !== 'if' || evalCond(parseCond(b.text), false, opts.value)) return n.outs.find((e) => e.to === b.to) || null;
+          }
+          return null;
+        };
+
+        // the card for the block pointed at
+        const card = el('div', 'fc-card');
+        card.setAttribute('role', 'region');
+        card.setAttribute('aria-label', tr('Scene'));
+        body.appendChild(card);
+
+        const renderCard = () => {
+          card.innerHTML = '';
+          card.classList.toggle('on', !!selected);
+          if (!selected) return;
+          const id = selected;
+          const n = chart.byId.get(id);
+          const seen = isSeen.get(id);
+
+          const closeBtn = mkBtn('fc-card-close', '×', { 'aria-label': tr('Close'), title: tr('Close') });
+          closeBtn.addEventListener('click', (ev) => { ev.stopPropagation(); select(null); });
+          card.appendChild(closeBtn);
+
+          if (n.kind === 'gate') {
+            card.appendChild(el('div', 'fc-zone', 'A turn in the road'));
+            card.appendChild(el('div', 'fc-name', 'The story goes on from here by what has happened so far.'));
+          } else {
+            const zTxt = named(n) ? (n.zone || 'Scene') : index === 0 ? 'Scene' : t.label;
+            const zEl = el('div', 'fc-zone z-' + n.zoneKey);
+            zEl.textContent = (n.num ? n.num + ' · ' : '') + tr(zTxt);
+            card.appendChild(zEl);
+            const nmEl = el('div', 'fc-name');
+            nmEl.textContent = named(n) ? nameOf(n) : tr(index === 0 ? 'Not yet read.' : 'Not yet opened.');
+            card.appendChild(nmEl);
+            if (named(n) && n.extras) {
+              const exEl = el('div', 'fc-endnote');
+              exEl.textContent = extrasBadge(n.extras);
+              card.appendChild(exEl);
+            }
+            if (index > 0) card.appendChild(el('div', 'fc-endnote', seen ? 'Read.' : !named(n) ? 'Still closed.'
+              : n.play ? 'Open, not yet read.' : 'Open on the game-start page, not yet read.'));
+          }
+
+          const rows = (title, list) => {
+            if (!list.length) return;
+            const box = el('div', 'fc-outs');
+            if (title) box.appendChild(el('div', 'fc-sub', title));
+            for (const [how, to, isActive] of list) {
+              const row = el('div', 'fc-out' + (isActive ? ' active-branch' : ''));
+              let first = how.firstChild;
+              while (first && first.nodeType === 1 && first.classList.contains('how')) first = first.firstChild;
+              if (first && first.nodeType === 3 && first.data) first.data = first.data[0].toUpperCase() + first.data.slice(1);
+              if (isActive) row.appendChild(el('span', 'fc-pill-cur', 'Current path'));
+              row.appendChild(how);
+              if (to) row.appendChild(to);
+              box.appendChild(row);
+            }
+            card.appendChild(box);
+          };
+          const target = (fid) => {
+            const to = chart.byId.get(fid);
+            const b = mkBtn('to');
+            b.textContent = to.kind === 'gate' ? tr('A turn in the road') : named(to) ? nameOf(to) : DOTS;
+            if (!vis.has(fid)) { b.disabled = true; return b; }
+            b.addEventListener('click', (ev) => { ev.stopPropagation(); select(fid, true); });
+            return b;
+          };
+
+          // where it leads: a read scene's own choices always; a turn's branches and their conditions with hints
+          if (index === 0 && (seen && n.kind === 'scene' ? true : n.kind === 'gate' && prefs.hints)) {
+            const curEdge = n.kind === 'gate' && prefs.hints ? activeGateEdge(n) : null;
+            rows(n.kind === 'gate' ? 'From here' : '', n.outs.map((e) => [howEl(e), target(e.to), e === curEdge]));
+          } else if (index > 0 && seen && n.kind === 'scene') {
+            rows('', n.outs.map((e) => [howEl(e), target(e.to), false]));
+          }
+          // how to get to a scene not yet read (hints)
+          if (index === 0 && prefs.hints && !seen && n.kind === 'scene') {
+            const ways = inEdges.get(id).filter((e) => vis.has(e.from));
+            rows('How to get here', ways.map((e) => {
+              const how = howEl(e);
+              if (e.kind === 'choice' && !(e.alts && e.alts.length > 1)) how.prepend(tr('Choose '));
+              const from = chart.byId.get(e.from);
+              const b = mkBtn('to');
+              b.textContent = tr('From ' + (from.kind === 'gate' ? 'a turn in the road' : named(from) ? nameOf(from) : DOTS));
+              b.addEventListener('click', (ev) => { ev.stopPropagation(); select(e.from, true); });
+              return [how, b, false];
+            }));
+          }
+          if (index === 0 && prefs.hints && seen && n.sets && n.sets.length) {
+            card.appendChild(el('div', 'fc-endnote', 'Reading this counts towards something later.'));
+          }
+          if (index === 0 && (seen || prefs.hints) && n.guests && n.guests.length) {
+            card.appendChild(el('div', 'fc-endnote guest-note', 'Opens guest art in the Gallery.'));
+          }
+          // links between the day and the dreams it opens (including Dream #2's 2-of-4 threshold)
+          const links = [];
+          // (a dream is named here only once it is open or read, as its own tab names it: a scene
+          // not yet read, or one that only counts towards a dream, would give its title away)
+          const dreamName = (ti, key) => (seenOf[ti].get(key) || (tabs[ti].open && tabs[ti].open.has(key))
+            ? tr(tabs[ti].chart.byId.get(key).name) : DOTS);
+          if (index === 0 && (seen || prefs.hints)) {
+            for (const key of n.opens || []) {
+              const ti = tabs.findIndex((x, k) => k > 0 && x.chart.byId.has(key));
+              if (ti > 0) links.push([tr('opens a dream'), dreamName(ti, key), ti, key]);
+            }
+            for (const req of n.opensNeed || []) {
+              const ti = tabs.findIndex((x, k) => k > 0 && x.chart.byId.has(req.dream));
+              if (ti > 0) {
+                const nowTxt = opts.value ? tr(' (now ' + opts.value(req.var) + ')') : '';
+                links.push([tr('counts toward a dream') + nowTxt, dreamName(ti, req.dream), ti, req.dream]);
+              }
+            }
+          }
+          if (index > 0 && n.openedBy && n.openedBy.length) {
+            const lead = n.openedNeed > 1
+              ? tr('opened by 2 of these in the day') + (opts.value && n.openedVar ? tr(' (now ' + opts.value(n.openedVar) + ')') : '')
+              : tr('opened in the day by');
+            for (const fid of n.openedBy) {
+              const d = tabs[0].chart.byId.get(fid);
+              if (d) {
+                const dName = dayNamed(fid) ? cleanGlyphs(tr(this.word(d.name || d.title || NONAME))) : DOTS;
+                links.push([lead, dName, 0, fid]);
+              }
+            }
+          }
+          rows('', links.map(([how, label, ti, id2]) => {
+            const b = mkBtn('to');
+            b.textContent = label;
+            b.addEventListener('click', (ev) => {
+              ev.stopPropagation();
+              // If jumping back to a Day scene hidden by fog, reveal the full chart instead of silently dropping to fit()
+              if (ti === 0 && tabs[0].fog && !prefs.all && !dayNamed(id2)) {
+                prefs.all = true;
+                if (opts.savePrefs) opts.savePrefs();
+                this.toast('Revealed the full chart to show that scene.');
+              }
+              if (ti === 0 && mode === 'history') changeMode('explore', id2);
+              else show(ti, id2);
+            });
+            const hSpan = el('span', 'how');
+            hSpan.textContent = how;
+            return [hSpan, b, false];
+          }));
+          if (index === 0 && inEdges.get(id).some(e => vis.has(e.from))) {
+            const traceBtn = mkBtn('fc-trace', 'How to get here');
+            traceBtn.onclick = () => changeMode('explore', id, [id]);
+            card.append(traceBtn);
+          }
+          if (seen && n.ends) card.appendChild(el('div', 'fc-endnote', 'The day can end here.'));
+          if (n.kind === 'scene' && opts.canReplay && (seen || (n.play && named(n)))) {
+            const b = mkBtn('hm-link', seen ? 'Read this scene again' : 'Read this scene');
+            b.addEventListener('click', (ev) => {
+              ev.stopPropagation();
+              ctl.done({ replay: n.scene, play: n.play, first: !seen, state: { tab: index, selected, tx, ty, z } });
+            });
+            card.appendChild(b);
+          }
+        };
+
+        if (index === 0 && mode !== 'map') {
+          const compact = drawDayView({
+            mode, trace, chart, t, opts, vis, isSeen, inEdges, onRoute, routeLinks, frontierList,
+            body, card, el, mkBtn, named, nameOf, howEl, activeGateEdge, announce, changeMode,
+            focus: focus || dayFocus || t.current,
+            setFocus: id => { dayFocus = id; },
+            inspect: id => { selected = id; renderCard(); },
+            refresh: () => { opts.savePrefs?.(); show(0, dayFocus); },
+          });
+          select = id => id ? changeMode('explore', id) : compact.close();
+          keys = e => {
+            if (e.key === 'Escape') {
+              if (selected) { compact.close(); return true; }
+              if (trace.length) { changeMode('explore', trace[0]); return true; }
+              return false;
+            }
+            if (tabBar.contains(document.activeElement) && ['ArrowLeft','ArrowRight','Home','End'].includes(e.key)) {
+              const k = e.key === 'Home' ? 0 : e.key === 'End' || e.key === 'ArrowLeft' ? tabs.length - 1 : 1;
+              show(k);
+              tabButtons[k].focus();
+              return true;
+            }
+            if (e.key === 'Backspace') return false;
+            return compact.key(e.key);
+          };
+          ctl.items.push(backBtn);
+          return;
         }
 
         const view = el('div', 'fc-view');
@@ -1850,12 +2193,12 @@ export class Shell {
         let hoveredId = null;
 
         // pan and zoom
-        const VW = this.SW, VH = 750;
+        const VW = this.SW, VH = index === 0 ? 698 : 750;
+        view.style.height = VH + 'px';
         const CARD_W = 420;
         const fitZ = Math.min(VW / chart.width, VH / chart.height);
         const minZ = Math.min(fitZ, 1), maxZ = Math.max(document.documentElement.classList.contains('phone') ? 3.6 : 1.9, minZ);
-        let z = Math.min(0.92, Math.max(minZ, 0.92)), tx = 0, ty = 0;
-        let selected = null;
+        z = 0.92;
         // the card that is up was put up by the page as it opened (on where the story is), not by the
         // reader: Esc then leaves the page at once, as it does with no card, and does not close that first
         let ownCard = false;
@@ -2163,279 +2506,8 @@ export class Shell {
           for (const [nid, g] of nodeEls) g.classList.toggle('dim', !before.has(nid) && !after.has(nid));
         };
 
-        // ---- conditions in plain words (hints): same-day vs persistent, live evaluation, weights, expandable list
-        const refTo = (fid, varName) => {
-          const d = chart.byId.get(fid);
-          const seen = isSeen.get(fid);
-          const wt = varName && chart.setWeights && chart.setWeights.get(varName)?.get(fid);
-          const baseLbl = seen ? (d.kind === 'gate' ? tr('A turn in the road') : nameOf(d)) : DOTS;
-          const label = wt && wt > 1 ? baseLbl + ' (+' + wt + ')' : baseLbl;
-          if (!vis.has(fid)) {
-            const sp = el('span', 'ref hidden');
-            sp.textContent = label;
-            return sp;
-          }
-          const b = mkBtn('ref' + (seen ? ' done' : ''), undefined);
-          b.textContent = label;
-          b.addEventListener('click', (ev) => { ev.stopPropagation(); select(fid, true); });
-          return b;
-        };
-        const condEl = (text) => {
-          const box = el('span', 'how');
-          const terms = parseCond(text);
-          terms.forEach((term, k) => {
-            if (k) box.append(tr(' and '));
-            const wrapSpan = el('span', 'cond-term');
-            const met = opts.value ? evalCond([term], false, opts.value) : null;
-            if (met !== null) {
-              const mark = el('span', 'cond-mark ' + (met ? 'met' : 'unmet'));
-              mark.textContent = met ? '✓ ' : '○ ';
-              wrapSpan.appendChild(mark);
-            }
-            const spec = chart.specialVars && chart.specialVars[term.name];
-            const up = term.op === '>=' || term.op === '>';
-            const down = term.op === '<' || term.op === '<=';
-            const least = term.op === '>' ? term.n + 1 : term.n;
-            const most = term.op === '<' ? term.n : term.n + 1;
-            const sameDay = chart.resets && chart.resets.has(term.name);
-            if (spec && spec.kind === 'night') {
-              const phrase = up ? 'after reaching Night at least once' : down ? 'before reaching Night' : 'depending on ';
-              const btn = vis.has(spec.node) ? mkBtn('ref', phrase) : el('span', 'ref hidden', phrase);
-              if (btn.tagName === 'BUTTON') btn.addEventListener('click', (ev) => { ev.stopPropagation(); select(spec.node, true); });
-              wrapSpan.appendChild(btn);
-            } else if (spec && spec.kind === 'quiz') {
-              const phrase = up ? 'after passing the quiz' : down ? 'if the quiz was not passed' : 'depending on ';
-              const btn = vis.has(spec.node) ? mkBtn('ref', phrase) : el('span', 'ref hidden', phrase);
-              if (btn.tagName === 'BUTTON') btn.addEventListener('click', (ev) => { ev.stopPropagation(); select(spec.node, true); });
-              wrapSpan.appendChild(btn);
-            } else {
-              const setters = (chart.setters.get(term.name) || []).filter((fid) => chart.byId.has(fid) && chart.byId.get(fid).kind === 'scene');
-              const many = up ? least > 1 : down ? most > 1 : true;
-              wrapSpan.append(tr(up ? (many ? 'after ' + least + ' of ' : 'after ') : down ? (many ? 'with fewer than ' + most + ' of ' : 'before ') : 'depending on '));
-              if (!setters.length) wrapSpan.append(tr('something outside the day'));
-              else {
-                const renderList = (expanded) => {
-                  const listSpan = el('span', 'cond-list');
-                  const shown = expanded ? setters : setters.slice(0, 5);
-                  shown.forEach((fid, n) => { if (n) listSpan.append(tr(many ? ', ' : ' or ')); listSpan.appendChild(refTo(fid, term.name)); });
-                  if (setters.length > 5) {
-                    const moreTxt = expanded ? tr('Show less') : tr(' and ' + (setters.length - 5) + ' more');
-                    if (expanded || /^\s/.test(moreTxt)) listSpan.append(' ');
-                    const moreBtn = mkBtn('ref more');
-                    moreBtn.textContent = moreTxt.trim();
-                    moreBtn.addEventListener('click', (ev) => {
-                      ev.stopPropagation();
-                      listSpan.replaceWith(renderList(!expanded));
-                    });
-                    listSpan.appendChild(moreBtn);
-                  }
-                  return listSpan;
-                };
-                wrapSpan.appendChild(renderList(false));
-              }
-              if (sameDay) wrapSpan.append(tr(' (same day)'));
-              if (many && opts.value) wrapSpan.append(tr(' (now ' + opts.value(term.name) + ')'));
-            }
-            box.appendChild(wrapSpan);
-          });
-          return box;
-        };
-        const howEl = (e) => {
-          if (e.alts && e.alts.length > 1 && e.alts.every((a) => a.kind === 'choice')) {
-            const box = el('span', 'how');
-            box.append(tr('Any of ' + e.alts.length + ' choices') + ': ');
-            const preview = e.alts.map((a) => '“' + cleanGlyphs(this.word(a.text)) + '”').join(' / ');
-            const small = el('span', 'alts-list');
-            small.textContent = preview;
-            box.appendChild(small);
-            return box;
-          }
-          // several branches to one place, drawn as one line: each is said on a line of its own, in
-          // the script's order (two that read the same, as they do without hints, are said once)
-          if (e.alts && e.alts.length > 1) {
-            const box = el('span', 'how');
-            let last = null;
-            for (const a of e.alts) {
-              const one = howEl({ kind: a.kind, text: a.text });
-              if (one.textContent === last) continue;
-              last = one.textContent;
-              box.appendChild(one);
-            }
-            return box;
-          }
-          if (e.kind === 'choice') {
-            const s = el('span', 'how');
-            s.textContent = '“' + cleanGlyphs(this.word(e.text)) + '”';
-            return s;
-          }
-          if (e.kind === 'if') return prefs.hints ? condEl(e.text) : el('span', 'how', 'depending on what has happened');
-          return el('span', 'how', e.kind === 'else' ? 'otherwise' : 'then');
-        };
-
-        // Determine which outgoing branch of a gate is currently active given opts.value. The
-        // branches are asked in the script's order, not the drawn lines': an "otherwise" drawn with
-        // an earlier branch to the same place still comes after the conditions written between
-        // them. None is marked where the way out is not drawn (the day ends, or a loop closes), nor
-        // at the block that goes wherever an earlier one said ($nextflow), which no number tells.
-        const activeGateEdge = (n) => {
-          if (n.kind !== 'gate' || !opts.value || n.id === chart.dynNode) return null;
-          for (const b of n.branches || []) {
-            if (b.kind === 'choice') continue;
-            if (b.kind !== 'if' || evalCond(parseCond(b.text), false, opts.value)) return n.outs.find((e) => e.to === b.to) || null;
-          }
-          return null;
-        };
-
-        // the card for the block pointed at
-        const card = el('div', 'fc-card');
-        card.setAttribute('role', 'region');
-        card.setAttribute('aria-label', tr('Scene'));
-        body.appendChild(card);
-
-        const renderCard = () => {
-          card.innerHTML = '';
-          card.classList.toggle('on', !!selected);
-          if (!selected) return;
-          const id = selected;
-          const n = chart.byId.get(id);
-          const seen = isSeen.get(id);
-
-          const closeBtn = mkBtn('fc-card-close', '×', { 'aria-label': tr('Close'), title: tr('Close') });
-          closeBtn.addEventListener('click', (ev) => { ev.stopPropagation(); select(null); });
-          card.appendChild(closeBtn);
-
-          if (n.kind === 'gate') {
-            card.appendChild(el('div', 'fc-zone', 'A turn in the road'));
-            card.appendChild(el('div', 'fc-name', 'The story goes on from here by what has happened so far.'));
-          } else {
-            const zTxt = named(n) ? (n.zone || 'Scene') : index === 0 ? 'Scene' : t.label;
-            const zEl = el('div', 'fc-zone z-' + n.zoneKey);
-            zEl.textContent = (n.num ? n.num + ' · ' : '') + tr(zTxt);
-            card.appendChild(zEl);
-            const nmEl = el('div', 'fc-name');
-            nmEl.textContent = named(n) ? nameOf(n) : tr(index === 0 ? 'Not yet read.' : 'Not yet opened.');
-            card.appendChild(nmEl);
-            if (named(n) && n.extras) {
-              const exEl = el('div', 'fc-endnote');
-              exEl.textContent = extrasBadge(n.extras);
-              card.appendChild(exEl);
-            }
-            if (index > 0) card.appendChild(el('div', 'fc-endnote', seen ? 'Read.' : !named(n) ? 'Still closed.'
-              : n.play ? 'Open, not yet read.' : 'Open on the game-start page, not yet read.'));
-          }
-
-          const rows = (title, list) => {
-            if (!list.length) return;
-            const box = el('div', 'fc-outs');
-            if (title) box.appendChild(el('div', 'fc-sub', title));
-            for (const [how, to, isActive] of list) {
-              const row = el('div', 'fc-out' + (isActive ? ' active-branch' : ''));
-              let first = how.firstChild;
-              while (first && first.nodeType === 1 && first.classList.contains('how')) first = first.firstChild;
-              if (first && first.nodeType === 3 && first.data) first.data = first.data[0].toUpperCase() + first.data.slice(1);
-              if (isActive) row.appendChild(el('span', 'fc-pill-cur', 'Current path'));
-              row.appendChild(how);
-              if (to) row.appendChild(to);
-              box.appendChild(row);
-            }
-            card.appendChild(box);
-          };
-          const target = (fid) => {
-            const to = chart.byId.get(fid);
-            const b = mkBtn('to');
-            b.textContent = isSeen.get(fid) ? (to.kind === 'gate' ? tr('A turn in the road') : nameOf(to))
-              : to.kind === 'gate' ? tr('A turn in the road') : DOTS;
-            if (!vis.has(fid)) { b.disabled = true; return b; }
-            b.addEventListener('click', (ev) => { ev.stopPropagation(); select(fid, true); });
-            return b;
-          };
-
-          // where it leads: a read scene's own choices always; a turn's branches and their conditions with hints
-          if (index === 0 && (seen && n.kind === 'scene' ? true : n.kind === 'gate' && prefs.hints)) {
-            const curEdge = n.kind === 'gate' && prefs.hints ? activeGateEdge(n) : null;
-            rows(n.kind === 'gate' ? 'From here' : '', n.outs.map((e) => [howEl(e), target(e.to), e === curEdge]));
-          } else if (index > 0 && seen && n.kind === 'scene') {
-            rows('', n.outs.map((e) => [howEl(e), target(e.to), false]));
-          }
-          // how to get to a scene not yet read (hints)
-          if (index === 0 && prefs.hints && !seen && n.kind === 'scene') {
-            const ways = inEdges.get(id).filter((e) => vis.has(e.from));
-            rows('How to get here', ways.map((e) => {
-              const how = howEl(e);
-              if (e.kind === 'choice' && !(e.alts && e.alts.length > 1)) how.prepend(tr('Choose '));
-              const from = chart.byId.get(e.from);
-              const b = mkBtn('to');
-              b.textContent = tr('From ' + (from.kind === 'gate' ? 'a turn in the road' : isSeen.get(e.from) ? nameOf(from) : DOTS));
-              b.addEventListener('click', (ev) => { ev.stopPropagation(); select(e.from, true); });
-              return [how, b, false];
-            }));
-          }
-          if (index === 0 && prefs.hints && seen && n.sets && n.sets.length) {
-            card.appendChild(el('div', 'fc-endnote', 'Reading this counts towards something later.'));
-          }
-          if (index === 0 && (seen || prefs.hints) && n.guests && n.guests.length) {
-            card.appendChild(el('div', 'fc-endnote guest-note', 'Opens guest art in the Gallery.'));
-          }
-          // links between the day and the dreams it opens (including Dream #2's 2-of-4 threshold)
-          const links = [];
-          // (a dream is named here only once it is open or read, as its own tab names it: a scene
-          // not yet read, or one that only counts towards a dream, would give its title away)
-          const dreamName = (ti, key) => (seenOf[ti].get(key) || (tabs[ti].open && tabs[ti].open.has(key))
-            ? tr(tabs[ti].chart.byId.get(key).name) : DOTS);
-          if (index === 0 && (seen || prefs.hints)) {
-            for (const key of n.opens || []) {
-              const ti = tabs.findIndex((x, k) => k > 0 && x.chart.byId.has(key));
-              if (ti > 0) links.push([tr('opens a dream'), dreamName(ti, key), ti, key]);
-            }
-            for (const req of n.opensNeed || []) {
-              const ti = tabs.findIndex((x, k) => k > 0 && x.chart.byId.has(req.dream));
-              if (ti > 0) {
-                const nowTxt = opts.value ? tr(' (now ' + opts.value(req.var) + ')') : '';
-                links.push([tr('counts toward a dream') + nowTxt, dreamName(ti, req.dream), ti, req.dream]);
-              }
-            }
-          }
-          if (index > 0 && n.openedBy && n.openedBy.length) {
-            const lead = n.openedNeed > 1
-              ? tr('opened by 2 of these in the day') + (opts.value && n.openedVar ? tr(' (now ' + opts.value(n.openedVar) + ')') : '')
-              : tr('opened in the day by');
-            for (const fid of n.openedBy) {
-              const d = tabs[0].chart.byId.get(fid);
-              if (d) {
-                const dName = seenOf[0].get(fid) ? cleanGlyphs(tr(this.word(d.name || d.title || NONAME))) : DOTS;
-                links.push([lead, dName, 0, fid]);
-              }
-            }
-          }
-          rows('', links.map(([how, label, ti, id2]) => {
-            const b = mkBtn('to');
-            b.textContent = label;
-            b.addEventListener('click', (ev) => {
-              ev.stopPropagation();
-              // If jumping back to a Day scene hidden by fog, reveal the full chart instead of silently dropping to fit()
-              if (ti === 0 && tabs[0].fog && !prefs.all && !seenOf[0].get(id2)) {
-                prefs.all = true;
-                if (opts.savePrefs) opts.savePrefs();
-                this.toast('Revealed the full chart to show that scene.');
-              }
-              show(ti, id2);
-            });
-            const hSpan = el('span', 'how');
-            hSpan.textContent = how;
-            return [hSpan, b, false];
-          }));
-          if (seen && n.ends) card.appendChild(el('div', 'fc-endnote', 'The day can end here.'));
-          if (n.kind === 'scene' && opts.canReplay && (seen || (n.play && named(n)))) {
-            const b = mkBtn('hm-link', seen ? 'Read this scene again' : 'Read this scene');
-            b.addEventListener('click', (ev) => {
-              ev.stopPropagation();
-              ctl.done({ replay: n.scene, play: n.play, first: !seen, state: { tab: index, selected, tx, ty, z } });
-            });
-            card.appendChild(b);
-          }
-        };
-
-        const select = (id, panTo = false) => {
+        select = (id, panTo = false) => {
+          if (index === 0 && id) dayFocus = id;
           ownCard = false;
           if (selected && nodeEls.get(selected)) nodeEls.get(selected).classList.remove('sel');
           const wasOpen = !!selected;

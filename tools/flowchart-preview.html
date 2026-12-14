@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Flowchart preview · Kagetsu Tohya</title>
+<link rel="stylesheet" href="../css/shell.css">
+<canvas id="ambient"></canvas>
+<div id="stage" class="modal">
+  <div hidden><button id="qb-handle"></button><div id="quickbar"></div></div>
+  <div id="toast"></div><div id="sheet"></div><div id="home" hidden></div>
+</div>
+<script type="module">
+import { Shell } from '../js/shell.js';
+import { parseFlow, layoutFlow, simulateDay, sideStories } from '../js/flowchart-model.js';
+import { setLang } from '../js/i18n.js';
+
+// An isolated preview. No engine, save data, or persistent settings.
+const params = new URLSearchParams(location.search);
+setLang(params.get('lang'));
+document.documentElement.classList.toggle('phone', matchMedia('(pointer: coarse)').matches);
+const shell = new Shell();
+const src = await (await fetch('../data/script.txt')).text();
+const flow = parseFlow(src);
+const chart = layoutFlow(flow, { bands: true });
+const days = [0, 1, 2].map(i => ({
+  n: i + 1,
+  path: simulateDay(flow, () => 0, options => i % options.length).path,
+}));
+const all = params.has('all');
+const seen = new Set(all ? chart.nodes.map(n => n.id) : days.flatMap(d => d.path));
+const firstVisit = params.has('current');
+if (params.has('empty') || firstVisit) seen.clear();
+const tabs = [{ label: 'The day', chart, seen, current: firstVisit ? 'f1' : seen.size ? 'f3' : null, fog: true },
+  ...sideStories(src, flow).map(s => ({ ...s, seen: new Set(), open: new Set() }))];
+await shell.flowchart(tabs, { prefs: { all: false, hints: false, view: params.get('view') }, days: seen.size ? days : [],
+  today: firstVisit ? ['f500', 'f1'] : null, value: () => 0, unlocked: all });
+location.replace('../');
+</script>
+</html>

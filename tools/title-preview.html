@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Title screen preview · Kagetsu Tohya</title>
+<link rel="stylesheet" href="../css/shell.css">
+<style>
+body { display: flex; flex-direction: column; background: #090b18; color: #eee7e0; font: 16px var(--serif); }
+header, footer, nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; }
+header, footer { padding: 12px; gap: 24px; background: #141526; }
+header button { border-bottom: 2px solid transparent; color: #d7d5e6; padding: 9px 13px; }
+header button[aria-pressed=true] { color: #ffdeab; border-color: currentColor; }
+header button:focus-visible, a:focus-visible { outline: 2px solid #fbdaa7; }
+header button:hover { background: #ffffff0c; }
+main { flex: 1; position: relative; overflow: hidden; }
+footer { color: #c6c6db; font-size: 15px; }
+footer a { color: #ffdeab; }
+@media(max-width:880px), (max-height:540px) {
+  header, footer, nav { padding: 3px; gap: 4px; font-size: 14px; }
+  header button { padding: 6px; }
+}
+</style>
+<header>
+  <nav aria-label="Story milestone">
+    <button>New game</button><button>Opening</button><button>First dream</button><button>Epilogue</button><button>All ten dreams</button>
+  </nav>
+  <nav aria-label="Aspect ratio"><button>4:3</button><button>16:9</button></nav>
+</header>
+<main>
+  <div id="stage" class="modal" inert>
+    <canvas id="screen"></canvas>
+    <div hidden><button id="qb-handle"></button><div id="quickbar"></div></div>
+    <div id="toast"></div><div id="sheet"></div><div id="home" hidden></div>
+  </div>
+</main>
+<footer><span id="caption" role="status"></span><a href="../">Play the local game ↗</a></footer>
+<script type="module">
+import { Shell } from '../js/shell.js';
+import { bgOverride, findSkin } from '../js/skins.js';
+import { titleSky } from '../js/title-sky.js';
+
+// Same rendering paths as the game, with in-memory counters and no save access.
+const file = 'image/title/kagetsu_title01_en.jpg';
+const img = new Image();
+img.src = '../data/arc/' + file;
+await img.decode();
+const shell = new Shell();
+const frame = document.querySelector('main');
+shell.viewSize = () => [frame.clientWidth, frame.clientHeight];
+new ResizeObserver(() => shell.fit()).observe(frame);
+const canvas = document.querySelector('#screen');
+const skin = findSkin('image/title/kagetsu_title02_en.jpg');
+const [stages, ratios] = [...document.querySelectorAll('nav')].map(group => [...group.children]);
+const labels = [
+  'The original sunset.',
+  'After the opening, rose light spreads over the hills.',
+  'A crescent rises when the first dream opens. Each finished dream adds a star.',
+  'After the epilogue, moonlight falls over the field.',
+  'Dawn follows the epilogue and all ten dreams.',
+];
+const requested = Number(location.hash.slice(1));
+let step = stages[requested] ? requested : 0;
+let wide = new URLSearchParams(location.search).has('wide');
+function draw() {
+  const flags = { twilight_aday: step >= 1, yume01: step >= 2, finish_ep: step >= 3 };
+  for (let i = 1; i <= [0, 0, 0, 6, 10][step]; i++) flags['fin_yume' + String(i).padStart(2,'0')] = 1;
+  const engine = { nums: flags, numalias: new Map(Object.keys(flags).map(key => [key, key])) };
+  const background = bgOverride(file, img, wide, engine);
+  canvas.width = background.width;
+  canvas.height = background.height;
+  canvas.getContext('2d').drawImage(background, 0, 0);
+  shell.layers[0]?.done(null);
+  shell.setWide(wide);
+  shell.gameTitle({ ...skin, sky: titleSky(engine) });
+  stages.forEach((b, i) => b.setAttribute('aria-pressed', String(i === step)));
+  ratios.forEach((b, i) => b.setAttribute('aria-pressed', String(i === +wide)));
+  document.querySelector('#caption').textContent = labels[step];
+  history.replaceState(null, '', location.pathname + (wide ? '?wide' : '') + '#' + step);
+}
+stages.forEach((b, i) => b.onclick = () => { step = i; draw(); });
+ratios.forEach((b, i) => b.onclick = () => { wide = !!i; draw(); });
+draw();
+</script>
+</html>

@@ -17,6 +17,8 @@ export function setLang(l) { lang = ['ja', 'pt', 'es', 'chs', 'ru'].includes(l) 
 export function uiLang() { return lang; }
 
 const JA = {
+  'Choose a previous step to trace the route.': 'ひとつ前の場面を選んで経路をたどります。',
+  'Overview': '全体像', 'Explore': '探索', 'Full map': '全体図', 'Steps': '道順', 'Destination': '目的地', 'Your routes will appear here as you play.': 'プレイした日の道順がここに表示されます。',
   // ---- the game's own words
   'Kagetsu Tohya': '歌月十夜',
   'Start game': 'ゲームを始める',
@@ -448,6 +450,8 @@ const JA = {
 // The same in Brazilian Portuguese. The game's own words are the Portuguese patch's (Seven Nights):
 // the ones painted on its menu pictures and the ones its script gives the right-click menu.
 const PT = {
+  'Choose a previous step to trace the route.': 'Escolha uma etapa anterior para seguir o caminho.',
+  'Overview': 'Visão geral', 'Explore': 'Explorar', 'Full map': 'Mapa completo', 'Steps': 'Etapas', 'Destination': 'Destino', 'Your routes will appear here as you play.': 'Seus caminhos aparecerão aqui conforme você jogar.',
   // ---- the game's own words
   'Start game': 'Iniciar Jogo',
   'Resume game': 'Carregar Jogo',
@@ -870,6 +874,8 @@ const PT = {
 // menu pictures and the ones its script gives the right-click menu. Unlike the Portuguese patch it
 // also translates the story's name, "a day" and "back".
 const ES = {
+  'Choose a previous step to trace the route.': 'Elige un paso anterior para seguir la ruta.',
+  'Overview': 'Resumen', 'Explore': 'Explorar', 'Full map': 'Mapa completo', 'Steps': 'Pasos', 'Destination': 'Destino', 'Your routes will appear here as you play.': 'Aquí aparecerán tus rutas a medida que juegues.',
   // ---- the game's own words
   'Start game': 'Iniciar juego',
   'Resume game': 'Reanudar juego',
@@ -1451,6 +1457,8 @@ const ES_RULES = [
 // (Сохранить, Загрузить, История, Назад) and of its save screen ("слот"). Counts are said without a
 // noun that would have to agree with them ("Прочитано сцен: 3 из 229").
 const RU = {
+  'Choose a previous step to trace the route.': 'Выберите предыдущий шаг, чтобы проследить путь.',
+  'Overview': 'Обзор', 'Explore': 'Переходы', 'Full map': 'Полная карта', 'Steps': 'Шаги', 'Destination': 'Цель', 'Your routes will appear here as you play.': 'Здесь будут появляться ваши маршруты по мере игры.',
   // ---- the game's own words
   'Start game': 'Старт',
   'Resume game': 'Загрузка',

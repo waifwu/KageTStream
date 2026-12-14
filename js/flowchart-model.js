@@ -985,3 +985,30 @@ export function simulateDay(model, getVar, choose, opts = {}) {
   }
   return { path, vars };
 }
+
+// Compress each option independently. A reconvergence only needs one destination
+// per option, but keep the intervening blocks for the expandable scene list.
+export function choiceBranches(chart, node, visible, seen) {
+  return node.outs.filter(e => visible.has(e.to)).map(edge => {
+    const middle = [], ends = [], visited = new Set();
+    const walk = (id, next) => {
+      const key = id + ':' + (next || '');
+      if (visited.has(key)) return;
+      visited.add(key);
+      const n = chart.byId.get(id);
+      const dest = chart.dynPair[id] || next;
+      const exits = n.outs.filter(e => visible.has(e.to) &&
+        (id !== chart.dynNode || !dest || e.to === dest));
+      if (!exits.length || n.outs.some(e => e.kind === 'choice') ||
+          (n.scene && !seen.get(id))) {
+        if (!ends.includes(n)) ends.push(n);
+        return;
+      }
+      if (n.ends && !ends.includes(n)) ends.push(n);
+      if (!middle.includes(n)) middle.push(n);
+      for (const e of exits) walk(e.to, dest);
+    };
+    walk(edge.to, chart.dynPair[node.id]);
+    return { edge, middle, ends };
+  });
+}

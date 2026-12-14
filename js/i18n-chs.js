@@ -1,5 +1,7 @@
 // Simplified Chinese interface. The story itself is the KID translation.
 export const CHS = {
+  'Choose a previous step to trace the route.': '选择上一步来回溯路线。',
+  'Overview': '概览', 'Explore': '探索', 'Full map': '完整地图', 'Steps': '步骤', 'Destination': '目标', 'Your routes will appear here as you play.': '游玩后，这里会显示你走过的路线。',
   'Kagetsu Tohya': '歌月十夜',
   'Start game': '开始游戏',
   'Resume game': '继续游戏',

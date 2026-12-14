@@ -470,7 +470,7 @@ async function boot() {
   const gfx = new Gfx(canvas, loader, scale, settings.wide);
   const text = new TextLayer(gfx);
   gfx.text = text;
-  gfx.bgOverride = bgOverride;      // the game's menu screens are redrawn (skins.js)
+  gfx.bgOverride = (file, img, wide) => bgOverride(file, img, wide, engine);
   gfx.hideSprite = hideSprite;
   gfx.onBgChange = (same) => { if (!same) shell.releaseLeaving(); };   // a real change of picture: no menu page stays over it
   const audio = new AudioSys(loader);
@@ -730,8 +730,17 @@ async function boot() {
     sceneNames: lang === 'chs' ? sceneNamesChinese(script) : lang === 'ja' ? sceneNames(script) : SCENE_IS[lang] ? sceneNamesLatin(script, SCENE_IS[lang]) : null,
     // the options of a choice in the walkthrough's (English) wording, for the guide
     guideTexts: lang === 'en' ? null : choiceTranslator(script, refScript),
-    flowPrefs: { all: !!settings.flowAll, hints: !!settings.flowHints },
-    saveFlowPrefs: () => { settings.flowAll = host.flowPrefs.all; settings.flowHints = host.flowPrefs.hints; saveSettings(); },
+    flowPrefs: { view: settings.flowView, all: !!settings.flowAll, hints: !!settings.flowHints },
+    dayHistory: () => {
+      const days = storage.get('flowDays');
+      return Array.isArray(days) ? days.filter(d => d && Array.isArray(d.path) && Number.isInteger(d.n)) : [];
+    },
+    onDayComplete: (path) => {
+      const days = host.dayHistory();
+      const n = days.length ? days[days.length - 1].n + 1 : 1;
+      storage.set('flowDays', [...days.slice(-39), { n, path }]);
+    },
+    saveFlowPrefs: () => { settings.flowView = host.flowPrefs.view; settings.flowAll = host.flowPrefs.all; settings.flowHints = host.flowPrefs.hints; saveSettings(); },
     yield: () => sleep(0),
     random: Math.random,
     onCaption: (c) => { document.title = c.split('//')[0].trim() || c; },

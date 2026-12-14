@@ -306,6 +306,12 @@ the story.
   changed. The title keeps its picture uncovered: the labels painted along its
   foot are taken out of the painting, and four entries stand in their places —
   Start game, Resume game, Settings (straight to the Settings page) and Gallery.
+* **Title sky** — The original sunset turns rose after the opening. Unlocking a
+  dream brings twilight and a crescent moon. Each of the ten dreams adds one
+  bright star when you finish it. The full moon rises after the epilogue, and
+  dawn comes once the epilogue and all ten dreams are complete. The sky uses
+  your saved progress even with *Unlock everything* on. The stars and fireflies
+  stay still when your device requests reduced motion.
 * **Gallery** (from the title) — *Graphics mode*: the game's four galleries as
   tabs of thumbnails, read from the script with its own unlock rules, and a
   full-size viewer. As in the game, the last card of *Submitted art* is the
@@ -353,19 +359,26 @@ the story.
   or a tap on a page goes back to it: the story returns to where that page began
   (the game asks first; what was read after it is left behind unless it was saved).
 * **Flowchart** — built from the script's own flow section
-  (`js/flowchart-model.js`), in three tabs. *The day* is laid out by place and
-  time: Morning across the top, School, Mansion and Street as columns, Night
-  along the foot. It shows what has been reached (the scenes read and the next
-  step from each); *everything* draws all 279 blocks and 452 links. Choosing a
-  block lights the routes to it and on from it. *Hints* (off by default) put
+  (`js/flowchart-model.js`), in three tabs. *The day* remembers which of four
+  views you used last. *Overview* groups decisions by place and time. Choose
+  a branch to follow it or expand *Steps* to inspect the scenes and conditions
+  along the way. *Explore* puts the selected scene between the steps leading
+  into it and those leading out. Choose the center for its details, or use
+  *How to get here* to follow possible routes backward with the destination
+  pinned. *History* compares the current day with up to 40 completed days,
+  starting with days played since this feature was added. Loading a new save
+  or returning to an earlier page restores the route up to that point.
+  *Full map* shows Morning across the top, School, Mansion and Street as
+  columns, and Night along the foot. By default it draws scenes read and the
+  next step from each. *Everything* draws all 279 blocks. Choosing a block
+  lights the routes to it and on from it. *Hints* (off by default) put
   each branch's condition in plain words, naming the scenes that count towards
   it once you have read them, and say how to reach a scene not yet read.
   *Ten Nights of Dream* and *Summer Festivals* are the two side lists, each
   dream linked to the day scenes that open it; below the festivals stands
   *Drinking, Dreaming Moon*, which any one of them opens and which can be read
-  from its card. Scenes not yet read show only dots; "read this scene again"
-  replays one by itself. Drag to move, wheel to
-  zoom.
+  from its card. The current scene shows its title immediately. Other unread titles stay hidden. “Read this scene again” replays
+  one by itself. On the full map, drag to move and use the wheel to zoom.
 * **Guide** (optional, off by default) — the walkthrough that came with the
   copy, followed a day at a time (`js/guide.js`; the text itself is read from
   `data/guide.txt`, not written into the code). With it on, the choice to take
@@ -576,8 +589,10 @@ js/text.js              text window layout (word wrap, glyph positions), page hi
 js/ui.js                the story's own waits (click marks, picture buttons, choices), the menus' logic
 js/shell.js             the interface: opening page, quick bar, menu, saves, history, flowchart, settings
 js/flowchart-model.js   reads the day's flow out of the script and lays it out
+js/flowchart-views.js   draws Overview, Explore and History
 js/guide.js             the optional guide: reads the walkthrough, keeps its place, picks the choice to mark
 js/skins.js             the game's own menu screens, redrawn: their entries and button numbers
+js/title-sky.js         title colors and lights based on the story and dream flags
 js/audio.js             music and sound effects
 js/input.js             mouse / touch / keyboard
 js/keys.js              which key does what: the keys it comes with, and the reader's own (Settings > Controls)
@@ -592,6 +607,9 @@ tools/extract.py        unpacks a game folder into data/; --ja / --pt / --es / -
 tools/russian.py        the Russian script and pictures, from the Ren'Py release (extract.py --ru)
 tools/renpy_read.py     reads a Ren'Py release's scripts, translations and archive without running them
 tools/dryrun.mjs        headless test: runs the interpreter over the whole script
+tools/flowchart-check.mjs   checks the choice branches and day history
+tools/title-preview.html   compare title skies at 4:3 and 16:9 without loading saves
+tools/flowchart-preview.html   standalone preview with three simulated days and no save access
 tools/guide-check.mjs   headless test: plays the walkthrough through the real script
 tools/serve.py          the local server for playing: http.server, telling the browser not to keep stale copies
 tools/hd.py             converts enlarged PNGs of the sprites and CGs into data/hd/ (Settings > HD pictures)

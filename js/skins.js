@@ -11,6 +11,8 @@
 // replaced as they are loaded: the title keeps its picture with the strip of
 // painted labels smoothed away, the others become plain paper.
 
+import { titleSky, tintTitle } from './title-sky.js';
+
 const norm = (f) => f.replace(/\\/g, '/').toLowerCase();
 
 const DREAMS = ['Good luck, Ciel-sensei', 'A Story for the Evening', 'Crimson Moon', 'Red Demon God', 'Nanako-chan SOS!',
@@ -209,7 +211,7 @@ const cleaned = new Map();
 // What to show in place of a background picture, or null to show it as it is. The stand-in is
 // drawn over the whole view, so at 16:9 (`wide`) the title is made for that shape; the paper is
 // only washes of colour and is simply drawn wider.
-export function bgOverride(file, img, wide) {
+export function bgOverride(file, img, wide, engine) {
   const f = norm(file);
   if (PAPER_BG.test(f)) {
     if (!paper) { paper = makeCanvas(1280, 960); paintPaper(paper.getContext('2d'), 0, 0, 1280, 960); }
@@ -217,8 +219,13 @@ export function bgOverride(file, img, wide) {
   }
   if (TITLE_BG.test(f) && img) {
     const key = f + (wide ? ':wide' : '');
-    if (!cleaned.has(key)) cleaned.set(key, wide ? widenTitle(cleanTitle(img, true), 854) : cleanTitle(img));
-    return cleaned.get(key);
+    const phase = engine ? titleSky(engine).phase : 'sunset';
+    if (cleaned.get(key)?.phase !== phase) {
+      const picture = cleanTitle(img, wide);
+      tintTitle(picture, phase);
+      cleaned.set(key, { phase, image: wide ? widenTitle(picture, 854) : picture });
+    }
+    return cleaned.get(key).image;
   }
   return null;
 }
