@@ -25662,13 +25662,13 @@ wavestop
 bg "image\bg\bg_40d.jpg",%type_nowaitdisp
 
 
-`"It might be that chi| what idiotic things am I saying|"@
-` Even though it's night, there's no way she would come here.@ I don't even know her name|@ so why would she|@
-`"I must be unsatisfied somehow."@
-` These last few days, I've been getting nervous and put on the edge, because I can't remember those same last few days.@ Maybe that's what's getting me all bothered|@ There's definitely something wrong with me, because I think about her, whose voice, even though I've met her a few times, I haven't even heard.@ 
-`"I'll sleep|"@
-` At times like this, sleep is the golden medicine.@
-` If I refresh my mind by sleeping, these thoughts should go away, too.\
+`"Maybe it's her|@ Wait, what the hell am I thinking?"@
+` Just because it's nighttime doesn't mean she'd come to my room.@ What am I doing thinking like that about a girl whose name I don't even know?@
+`"||Maybe I've been a little frustrated lately."@
+` My memory's been hazy for days now.@ Maybe all the worry and irritation over that have been building up inside me.@ I must be losing it, picturing a girl I've only met a few times.@ I've never even heard her voice.@
+`"||I'm going to bed."@
+` At times like this, there's nothing for it but sleep.@
+` A good night's sleep ought to clear my head, and then these thoughts will go away too—\
 
 
 ; 黒画面<クロスフェード(中)>
@@ -25678,43 +25678,43 @@ waveloop se11
 
 
 
-` What sort of sleep was it|@
+` What kind of sleep was it?@
 br
-` It was so hot without a purpose, !w500
-` I couldn't figure out what I was doing!w500, 
-` Or what I wanted to do, !w500
-` But walk to find some water.\
+` For no reason at all, it was so hot,!w500
+` and I had no idea what I was doing!w500,
+` or even what I wanted to do,!w500
+` only that I kept walking, looking for water.\
 
 
-` I think in my sleep that maybe I'm in a desert.@
-` But I'm not thirsty.@
-` My body is warm, but only the inside of my head is hot.@
-` Haa.@
-` Once more, even deeper this time, I inhale.\
+` Half asleep, I imagined I might be in a desert.@
+` But I wasn't thirsty.@
+` Only my body felt the heat, and only the inside of my head was burning.@
+` Hah|@
+` One breath came louder than the rest, almost a gasp.\
 
 
-` It's hot.@
-` Something.@ Maybe I ate something like mud.@
-` The lava-like mud accumulates in my stomach, but since it's lava, it doesn't get digested, but rather boils instead, burning my body away.@
-` But unable to tolerate the sleep-inducing heat, I walk and walk onward.@
-` I can't stand still.@
-` It's hot.@
-` As my breathing becomes rougher, my nervousness heightens.\
+` Hot.@
+` As if I'd swallowed some strange kind of mud.@
+` Mud like lava, pooled in my stomach.@ And since it was lava, how could I digest it?@ It bubbled and boiled, burning me up from the inside.@
+` Maybe I couldn't stand that dull, heavy heat.@ At any rate, I kept walking.@
+` I couldn't keep still.@
+` Hot.@
+` My breathing grew more and more ragged, and with every breath I grew more impatient.\
 
 
-` It's hot.@
-` | It's hot.@
-` It's hot.@
-` | It's hot.@
-` Someone.@
-` | Something.@
-` Please, !w500
-` | It's hot.@
-` This heat, !w500
-` | It's hot@
-` Please.@
-` | It's hot@
-` Get rid of it.\
+` Hot.@
+` |Hot.@
+` Hot.@
+` |Hot.@
+` Somebody.@
+` |Something.@
+` Please,!w500
+` |Hot.@
+` this heat,!w500
+` |Hot.@
+` please.@
+` |Hot.@
+` Make it go away.\
 ;S.E.停止
 wavestop
 
@@ -25723,21 +25723,21 @@ bg "image\bg\bg_40d.jpg",%type_crossfade_slw
 ;CD-DA「館・夜」
 play "*5"
 
-`"------------------"@
-` I couldn't escape this bothersome nervousness, and I let out a breath.@
-` || Sweat comes out for some reason.@
+`"————"@
+` I let out a breath.@ There's no escaping that feverish, tormenting rush.@
+` |A faint sweat.@
 ` Even though I'm sleeping, my senses are sharp, and my penis is engorged as if I were masturbating.@
 `"------------------"@
 ` My hardened thing was, unlike my languid mind, fully awake.\
 
 
-` Even though I was sleeping,@
-` I couldn't dream, so,
-` I decided to take a walk.\
+` I'm asleep,@
+` but try as I might, I can't quite manage to dream,
+` so I decide to go out for a walk tonight.\
 
 
-`"|| I'm sleepy||"@
-` I raise my heavy eyelids and try to pick myself up from my bed.@
+`"|So sleepy|"@
+` I force my heavy eyelids open and try to sit up in bed.@
 ; 黒画面<クロスフェード(速)>
 bg "image\bg\ima_10.jpg",%type_crossfade_fst
 
@@ -25746,18 +25746,18 @@ ld c,":a;image\tachi\ren_t04b.jpg",%type_crossfade_mid
 ; 中央を消去<クロスフェード(中)>
 cl c,%type_crossfade_mid
 
-` And like that, I realized that she was watching.@
+` And that's when I notice her watching me.@
 ;S.E."心音"
 wave se1
 ; 屋敷 : 部屋 : 志貴の部屋（深夜）<クロスフェード(速)>
 bg "image\bg\bg_40d.jpg",%type_crossfade_fst
 
-`"Eh|"@
-` In that instant, my sleepiness went away.@
-` My body that was sweating mysteriously because I couldn't sleep now really begins to sweat.@
-`"You, why are you here?"@
-` My voice was quite hoarse.@
-` || My breathing is becoming scattered.@
+`"Wha—"@
+` In an instant I'm wide awake.@
+` I'd been sweating a little in my restless sleep.@ Now I break out in a sweat for real.@
+`"You| What are you doing here?"@
+` My voice comes out harsh.@
+` |My breathing's all out of rhythm.@
 ` My throat, gasping for air, is| really as if I were masturbating until just now.\
 
 ld c,":a;image\tachi\ren_t14.jpg",%type_crossfade_mid
@@ -25772,19 +25772,19 @@ ld c,":a;image\tachi\ren_t14.jpg",%type_crossfade_mid
 ` It's not like I was doing anything, but showing my aroused body feels extremely dirty.\
 
 
-`"No, eh|@ I mean this is, not|"@
-` Moving my hands to hide myself, I try to explain.@
-` But, for some reason, that's funny.@
-` This is just a physiological phenomenon, so acting embarrassed and hiding it might be even more embarrassing.@
-`"||||||||"@
-` She, quietly watching me,@
+`"No, wait, uh, this is, well—"@
+` I wave my hands frantically, trying to explain.@
+` But there's something ridiculous about that, too.@
+` It's just a natural bodily function.@ Maybe the embarrassing part is getting all embarrassed and trying to hide it.@
+`"||||"@
+` She watches me in silence.@
 
 ld c,":a;image\tachi\ren_t15.jpg",%type_crossfade_mid
 
 br
 ` Liar.@
 br
-` She said with her admonishing eyes.\
+` That's what her accusing eyes tell me.\
 
 ;##ERO SKIPPED
 if %eroskip<1 skip 2
@@ -25795,8 +25795,8 @@ cl c,%type_crossfade_mid
 
 
 
-`"What----"@
-` The beating of my heart becomes fierce.@
+`"Wha—"@
+` My heart starts pounding.@
 ` Walking over to me nonchalantly, lightly, the girl brought her fingers to my engorged thing.@
 `"I, idiot, where do you think you are touching!?"@
 ` I involuntarily shout.@
@@ -25810,33 +25810,33 @@ cl c,%type_crossfade_mid
 
 
 br
-` Badump. \
+` Thump.\
 
 
-`"Ah----eh?"@
+`"Ah—huh?"@
 br
-` My vision slowly becomes distorted.@
+` Everything in front of me buckles and twists.@
 br
-`"W----wait, that|"@
+`"W—Wait a minute, this|"@
 br
-` It's strange.@ I feel like I'm about to throw up.@  My body is strangely hot, I'm about to|@
+` Something's wrong.@ I feel sick.@ I'm so hot, so terribly hot, any second now I'm going to—@
 br
-`"Haaaa----hah, ----"@
+`"Hah—ah—"@
 br
-` I can't breathe anymore, so I frantically try to take in the air.@
-` My oxygen-deprived body weakly falls back onto the bed.\
+` I can't breathe.@ I fight to get some air into my lungs.@
+` Starved for air, my body sinks helplessly back onto the bed.\
 
 
-`"Haaa|ah, eh||?"@
-` It feels like my arms and legs have been cut.@
-` Squirming about, I frantically try to breathe.@
+`"Hah| ah, huh|?"@
+` It's as if both my arms and both my legs have been cut off.@
+` I struggle for breath as if my limbs had been torn away.@
 ld c,":a;image\tachi\ren_t15.jpg",%type_crossfade_mid
 
-` She watches me doing that.@
-` || Red pupils.@
-` || My consciousness becomes hazy.@
-` || My reasoning power stops working.@
-` The air in the room is strange, and the more I breathe it in, the thirstier I get.@
+` She watches me.@
+` |Red eyes.@
+` |I'm fading out.@
+` |I can't think straight.@
+` There's something wrong with the air in this room.@ The more of it I breathe in, the thirstier I get.@
 ` The thirst turns into heat, and it sends an urge to explode to my heated penis.\
 ; 中央を消去<クロスフェード(中)>
 cl c,%type_crossfade_mid
@@ -26017,10 +26017,10 @@ bg "image\bg\ima_10.jpg",%type_crossfade_mid
 ` It's tender, as if trying to calm down my penis that is about to explode|\
 
 
-`"Le-"@
-` || Is it because I am in a nightmare?@
-` Even though I can easily recall her name, I can't say it.@
-` Still, by calling out her name, I awakened my stopped consciousness.\
+`"Le—"@
+` |Is it because I'm in a nightmare?@
+` I can remember her name easily enough, but I can never say it aloud.@
+` Even so, I call her name and pull myself back from the brink of unconsciousness.\
 
 
 bg "image\event\ren_h09.jpg",%type_crossfade_slw
@@ -26075,8 +26075,8 @@ br
 ` My grotesque penis that is so unlike the girl's body.@
 ` As if trying to receive that, the girl repeats her movements forever.@
 br
-`-----And so.@
-` I realize what dream this is.\
+`—And then.@
+` I understand what kind of dream this is.\
 
 
 `"Uuuh|| now, that's, enough|| Le---"@
@@ -26111,17 +26111,17 @@ playstop
 ; 黒画面<クロスフェード(遅)>
 bg "image\bg\ima_10.jpg",%type_crossfade_slw
 
-`"----------"@
-` || I can't do anything but watch.@
-` So you could call this a nightmare that is close to death.@
+`"————"@
+` |All I can do is watch.@
+` So I suppose this, too, is a nightmare.@ One that keeps me dangling on the brink.@
 ` || Even though she wants it just as much as I, I cannot help her.@
-` My hands and feet can't move, and even if they could|@ the moment I touch her, I would awaken from this dream.\
+` I can't move my arms or legs.@ And even if I could—the moment I touched her, I'd wake from this dream.\
 
 
-` So, it has to be like this until I wake up.@
+` So it'll go on like this until I wake up.@
 ` She can never take me in, and I can never touch her.@
-` || So, this is definitely a nightmare.@
-` A nightmare of tonight, one that will be forgotten when morning comes|\
+` |Yes, this has to be a nightmare.@
+` A bad Dream, locked away in the night, one I'll forget all about come morning—\
 
 
 bg "image\bg\ima_11.jpg",%type_crossfade_slw
@@ -30909,10 +30909,10 @@ bg "image\bg\bg_61.jpg",%type_nowaitdisp
 
 play "*13"
 
-`----At this moment, I suddenly recall it.@
+`—Just then, something comes back to me.@
 br
-` Familiars can only exist by receiving life force from their owner.@
-` And that the best life force isn't blood, but some other form of vitality.\
+` A familiar lives on the life force its master shares with it.@
+` And isn't essence a more direct form of that vitality than blood?@ Or something like that.\
 
 
 `"Ah|| could it be that you want vitality instead of blood?"@
@@ -30956,13 +30956,13 @@ br
 `"|| Hey.@ Will it be okay, even if it's me?"@
 ld c,":a;image\tachi\ren_t09.jpg",%type_crossfade_mid
 
-` She only has one reply.@
-` || So I harden my mind as well.@
-`"----Let's go to my room.@ There, I'll form a contract with you."@
-` I quietly stretch out my hand.@
+` She has only one answer for me.@
+` |And with that, my mind's made up too.@
+`"—Let's go to my room.@ I'll make my contract with you there."@
+` Quietly, I hold out my hand.@
 ld c,":a;image\tachi\ren_t08.jpg",%type_crossfade_mid
 
-` Smiling softly, the girl obediently grabs my hand so that our fingers intertwine.\
+` The girl gives me a gentle smile and very properly twines her fingers through mine.\
 
 
 bg "image\bg\ima_10.jpg",%type_crossfade_slw
@@ -30976,14 +30976,14 @@ bg "image\bg\bg_40d.jpg",%type_crossfade_mid
 
 
 
-` When we arrived at my room, the day was already ending.@
-` In the curtain of night, inside the empty mansion, I sit on the bed with the girl.\
+` By the time we get back to my room, the sun's been down a long time.@
+` Night has fallen over the empty mansion.@ The girl and I sit down on the bed together.\
 
 
-`"||||||||"@
-` Like a French doll, the girl is obediently sitting on the bed.@
-` Seeing that, I realize that she is still a little hesitant.@
-` || Anyway, this girl is quite young.@
+`"||||"@
+` She sits primly on the bed, like a French doll.@
+` Looking at her, I realize I'm still hesitating a little after all.@
+` |She's so young.@
 ` Holding this unsullied body and showing her my thing, I want to refuse both of these things.@
 `"||||||||"@
 ` Not knowing those thoughts of mine, the girl is just looking straight up at me.@
@@ -31180,7 +31180,7 @@ bg "image\bg\bg_40d.jpg",%type_tshutter_mid
 
 
 `"Let's begin.@ Come here---"@
-` I say the name that I can't remember.@
+` I speak the name I can't remember.@
 ` She gives her whole body to me, and I receive it.@
 ` Putting my lips against her small back, embracing her slender legs, as she wanted, I impale the girl's body.\
 
@@ -31388,22 +31388,22 @@ bg "image\bg\bg_40d.jpg",%type_crossfade_mid
 ` || I've failed with this girl.@ To mix my body with her small one, I still can't believe it, but ultimately I think her insides were extraordinary.@
 ` Having lost the chance for pleasurable sex and for making love, I feel like I just used her body.\
 ` In truth, I ejaculated so much semen that it would make you think that it couldn't possibly be from one orgasm.@
-` She's a familiar, and this is the forming of a contract, I suddenly realize.\
+` Only now does it really sink in.@ She's a dream demon, and this was a contract.\
 
 
-`"But, with this----"@
-` There is nothing to be worried about anymore.@ She won't disappear, and she'll keep remaining here.@
-` I may wake up from this dream, but this child will finally be freed from her interminable loneliness.\
-`"--------Haaa|"@
-` Sighing in relief, I stretch out my body.@
-` It feels good to put my tired body onto the bed in whatever way.@
-`"||||"@
-` But then, a sound of distress comes from her.\
+`"But now—"@
+` I don't have to worry about a thing anymore.@ She can stay.@ She won't disappear.@
+` I'll wake from this dream, but in return, she'll be free of that long loneliness of hers.\
+`"—Whew."@
+` I let out a sigh of relief and stretch.@
+` It feels good to let my exhausted body go limp on the bed.@
+`"||"@
+` Just then I hear her voice.@ She sounds a little bewildered.\
 
 
-`"Eh?"@
-` I move my gaze.@
-` She must definitely be fallen on the bed like me, I think, and look over there.@
+`"Huh?"@
+` I turn my head.@
+` She must have collapsed on the bed too, just like me.@ I look over to see.@
 br
 `------But then.@
 bg "image\event\ren_h05.jpg",%type_crossfade_mid
@@ -31575,10 +31575,10 @@ br
 ` At that time, it didn't come to fruition, and she was wanting me without reciprocation.\
 
 
-`"Le---n----"@
-` I call out her name.@
-` I can't tell whether she messed up with her magic, or if I somehow escaped from it.@
-` Just, now, I want to call this child by name so much that I am going crazy.\
+`"Le—n—"@
+` I say her name.@
+` I don't know whether her spell came undone on its own or whether I broke it.@
+` All I know is that I wanted to call her by name so badly I thought I'd go mad.\
 
 
 `"|| Len, Len||!"@
@@ -31626,11 +31626,11 @@ bg "image\event\ren_h07.jpg",%type_crossfade_mid
 
 
 `"Thank you, Len."@
-` With all my heart, I said those words to her once again.@
-`"||||||||||"@
-` Len doesn't answer, but just leans her body against my chest.@
-`"------------"@
-` || So, we might not only be connected by the formality of the contract, but also in mind.\
+` My heart full, I say it to her once more.@
+`"||||"@
+` Len doesn't answer.@ She just leans against my chest.@
+`"————"@
+` |Maybe now there's more than a contract binding us together.@ Maybe our hearts are joined too.\
 
 bg "image\bg\ima_10.jpg",%type_crossfade_slw
 
@@ -31638,9 +31638,9 @@ bg "image\bg\ima_10.jpg",%type_crossfade_slw
 bg "image\bg\bg_40d.jpg",%type_crossfade_mid
 
 
-` || When I realize it, I am lying on my bed.@
+` |And when I come to myself, I'm lying on the bed.@
 ` A pleasant weariness.@
-` Before finally falling asleep, I think that it wouldn't be bad to receive the morning with Len like this---\
+` Before I go to sleep for the very last time, it might be nice to see the morning in with Len like this—\
 
 
 bg "image\bg\ima_10.jpg",%type_crossfade_slw
@@ -42889,35 +42889,35 @@ ld c,":a;image\tachi\aki_nt07.jpg",%type_crossfade_fst
 ` Because even covered with a bath towel her body was so enchanting, for the first time I registered Akiha as a woman who was not my little sister.\
 
 
-`"Nii-san, a, aren't you coming in?"@
-`"Ah, no—I didn't get particularly dirty, and if I become naked, I won't be able to protect you if something happens.@ So I'll just watch from here."@
-`"| is that right.@ If Nii-san should do that, it'll make me feel safe, but|"@
+`"Nii-san, are you| not coming in?"@
+`"Oh, no—I'm not particularly dirty, and if I take my clothes off, how am I supposed to protect you if something happens?@ I'll keep watch like this."@
+`"|I see.@ It is reassuring to have you looking out for me, Nii-san, but|"@
 
 cl a,%type_crossfade_fst
 
-` As if unhappy about something, Akiha keeps looking in my direction.@
-` However, I—!w1000
+` Akiha glanced up at me, apparently displeased about something.@
+` But I—!w1000
 br
 ` 1. | couldn't take my eyes off Akiha's skin.@
 ` 2. | decided to go in with Akiha.\
 
 ` | couldn't take my eyes off Akiha's skin.@
-`"Well, that's that, but you know, I was surprised."@
+`"Still, that really took me by surprise."@
 
 ld c,":a;image\tachi\aki_nt07.jpg",%type_crossfade_fst
-`"| eh, at what?@ Do you mean the cat from a moment ago?"@
+`"|Um, what did?@ That cat just now?"@
 `"No.@ Even though we didn't see each other for only a little while, you've already become an adult, Akiha.@ Now I can't keep treating you like a child, so I'm feeling nervous."@
 
 ld c,":a;image\tachi\aki_nt08.jpg",%type_crossfade_fst
-`"Eh||!@ N, Nii-san, this isn't the time to say things like that||!"@
-` Akiha's attitude does a complete 180 degrees, and she starts acting shy.@
-` I can't figure out that thing called a woman's mind.\
+`"|!@ N-Nii-san, this is hardly the time to be saying things like that|!"@
+` All at once Akiha was flustered, a complete change from a moment ago.@
+` I really didn't understand how a girl's mind worked.\
 
 
 `"It's alright.@ Since we found Kohaku-san, we just need to get out of here.@ On top of that, I got to see Akiha's cute figure, it would be rude to be nonchalant, you know?"@
 ` Wanting to put my tongue onto that pearly white skin, I shift closer.@
-`"Eh, Nii-san, you mustn't|!@ The scenario hasn't even turned pink yet|!"@
-`"It's best to not say words like that you'll regret later.@ This story won't change no matter what anyone says."@
+`"N-Nii-san, I said you mustn't|!@ The bookmark hasn't even turned pink yet|!"@
+`"You'd better watch what you say.@ People will get the wrong idea.@ You can play this story as many times as you like and nothing's going to change."@
 ` Chuckling, I get closer to Akiha.\
 
 playstop
@@ -43856,9 +43856,9 @@ bg "image\bg\bg_42a.jpg",%type_lcartain_mid
 ` I was weary of it.@
 ` I had all I could want, and I was weary of it.@
 ` To be able to do anything means that whatever you do, it's all the same.\
-` I have held Hisui, and I have also held Kohaku.@
-` I have violated Hisui, and I have also violated Kohaku.@
-` Tired of even that, because I wanted change, I have even tried raping them.@
+` Sometimes I slept with Hisui.@ Sometimes I slept with Kohaku.@
+` I had raped Hisui.@ I had raped Kohaku.@
+` I had grown weary even of that.@ Long ago, just for a change, I'd gone so far as to humiliate them both.@
 ` But the result never changed.@
 ` I would greet the morning like this, and the two of them would serve me, as though to help me through it.@
 br
@@ -43875,7 +43875,7 @@ br
 
 `"—Sigh|"@
 ` I was like a fish swimming in a clouded tank.@
-` Sinking while doing nothing and sinking while dirtying those two, it never changes.@
+` Whether I drowned like this, doing nothing, or drowned defiling the two of them, it made no difference.@
 ` In that case—
 br
 ;
@@ -54498,12 +54498,12 @@ gosub *set_window_mm
 bg "image\bg\bg_42a.jpg",%type_nowaitdisp
 
 ` I fight away boredom with the body of a female.@
-` Right now, she is in my room, as if waiting for me to come.@
-`----Hmph, then who is the one being seduced here?@
-` Well, it doesn't matter either way.@
-` Whether Kohaku wants me or tries to be with me, it doesn't matter.@
-` The important thing is, as long as I can forget, that's good enough.@
-` If our sins makes us forget this boredom even a little, we are not worthy of anything beyond that----\
+` At this hour she's always in her room, as if she's waiting for me to come.@
+`—Hmph.@ Which of us is doing the inviting here, I wonder.@
+` But I don't mind.@
+` Whether Kohaku wants me or is simply willing to have me, what do I care?@
+` All that matters is that I can forget.@
+` If this boredom lifts even a little, if we can forget our sins even for a moment, then whatever else I may feel isn't worth a second thought—\
 
 
 bg "image\bg\ima_10.jpg",%type_crossfade_slw
@@ -54586,7 +54586,7 @@ bg "image\event\yume_h08.jpg",%type_lshutter_mid
 br
 ` Fact is, I'm fully sunk into Kohaku.@
 ` Right now I might be trying to fix my restlessness through Kohaku, but in the end I've forgotten myself, and I'm throwing my body into the pleasure.@
-` || I said that I couldn't escape from this dream.@
+` |I said I couldn't get out of this dream.@
 ` But maybe that's because I couldn't forget the taste of Kohaku and grew attached.\
 
 
@@ -54718,11 +54718,11 @@ bg "image\event\yume_h09.jpg",%type_crossfade_fst
 ` Even though all it's doing is violently stabbing her belly from the inside.\
 
 
-`"I don't care what happens to my body.@ I'm going to keep living like this, anyway----"@
-` If I can't leave the mansion, and I have to spend my years like this, even if I'm living, it has no meaning.@
+`"What do I care what happens to my body?@ Even if I go on living, if this is all there is—"@
+` If I can never leave the mansion, if all I can do is watch the days go by, what's the point of living?@
 `"Ng----Shiki-san, in that, case----"@
 ` Kohaku's voice.@
-` In that case----what is she trying to say?\
+` In that case—what was it she said I might as well do?\
 
 
 `"Ah|| it's, it's okay, please come, Shiki----!!"@
@@ -54768,32 +54768,32 @@ play "*12"
 
 
 br
-`----Like that, that's how it ended.\
+`—And so it ends the way it always does.\
 
 
-` || Is the sun about to set outside?@
-` What is changing outside, I can't tell from within this dark room.@
-` Furthermore, even if I were to know, it has no meaning.@
-` In this closed off day, there is nothing that has any meaning.\
+` |I wonder if the sun's about to set.@
+` In the gloom of this room it's hard to tell what's going on outside.@
+` Not that it would mean anything if I knew.@
+` Here, shut up inside this one day, nothing means anything.\
 
 
-`"Shiki-san, you'll catch a cold like that."@
-` Kohaku puts a blanket over me.@
-`"|| That's right.@ No matter how comfortable life might be, I would catch a cold like this."@
-` Answering, I just blankly stared at the ceiling.@
-` Lowering her eyes for a moment as if apologizing, she got up with a smile like always.@
-`"It's dinner time already.@ Shiki-san, what would you like to eat today?"@
-`"Huh?@ If Kohaku-san is making it, anything."@
-`"Alright.@ Then I'll go prepare dinner, so when it's time, please come to the dining room."\
+`"Shiki-san, you'll catch cold like that."@
+` As she says it, Kohaku draws the sheet over me.@
+`"|Yeah.@ Even in weather this mild, I'll catch cold like this."@
+` I answer her and go on staring blankly at the ceiling.@
+` Just once she lowers her eyes, almost apologetically.@ Then she's on her feet again, wearing her usual smile.@
+`"Why, it's almost time for dinner.@ What would you like today, Shiki-san?"@
+`"Hm?@ Oh, anything, as long as you're making it, Kohaku-san."@
+`"Very good.@ I'll go and get dinner ready, then.@ Please come to the dining room when it's time."\
 
 
-` Kohaku left as if nothing happened.@
-` And me too, I'll probably suppress these thoughts and go back to that regular morning.@
+` Kohaku leaves as though nothing had happened.@
+` And I suppose I'll bury these feelings deep down inside me and wake to another morning just like all the rest.@
 br
-` || This place is definitely my dream.@
-` A world in which I can love those two without any reservation.@
+` |This is a dream I dreamed, all right.@
+` A world where I'm free to love them both without a second thought.@
 ` Hisui and Kohaku.@
-` An artificial paradise in which I can covet those two equally.\
+` I wanted them both in equal measure.@ And here is my artificial paradise, where that wish came true.\
 
 ;
 bg "image\bg\ima_10.jpg",%type_crossfade_slw
@@ -54827,11 +54827,11 @@ gosub *set_window_mm
 bg "image\bg\bg_42a.jpg",%type_nowaitdisp
 
 
-`"----"@
+`"————"@
 ` Do I want Hisui?@
 ` || Well, that wouldn't be bad.@ Already, in order to satisfy my desire, I've had her countless times.@ There's no need to act like a virtuous man anymore.@
-`"||||"@
-` Letting out a sigh, I got up from my chair.\
+`"|||"@
+` With a heavy sigh, I get up from my chair.\
 
 bg "image\bg\ima_10.jpg",%type_crossfade_mid
 ;
@@ -54840,9 +54840,9 @@ play "*13"
 bg "image\bg\bg_33a.jpg",%type_lcartain_mid
 
 
-` Thankfully, I couldn't find Hisui.@
+` Luckily, Hisui is nowhere to be seen.@
 ` If Hisui isn't around, having her and violating her is impossible.@
-` The fish that lives in a tank in which the flow of water has stopped should only want to waste time in his room----\
+` Back to my room, then.@ For a fish living in a tank of stagnant water, it's enough to feed on the passing hours—\
 
 bg "image\bg\ima_10.jpg",%type_crossfade_mid
 bg "image\bg\bg_46a.jpg",%type_lcartain_mid
@@ -54851,52 +54851,52 @@ bg "image\bg\bg_46a.jpg",%type_lcartain_mid
 ;
 ld c,":a;image\tachi\his_t01.jpg",%type_lshutter_mid
 
-`"Shiki-sama, are you going back to your room?"@
-`"----Hisui."@
-` Then.@ When I had almost arrived, I ran into Hisui.@
+`"Oh, Shiki-sama.@ Are you on your way back to your room?"@
+`"—Hisui."@
+` And just when I'm nearly there, I run into Hisui.@
 ld c,":a;image\tachi\his_t04.jpg",%type_crossfade_fst
 
-`"Shiki-sama||?@ You don't look well, is your body--------"@
-`"I'm fine.@ It's not to the point that you should worry, Hisui.@ || Anyway, no matter what happens to me, no doctor comes.@ If I collapse, there's nothing we can do."@
+`"Shiki-sama|?@ You look rather pale.@ Are you feeling—"@
+`"I'm fine.@ It's nothing for you to worry about, Hisui.@ |Besides, even if there were something wrong with me, no doctor would come, would he?@ If I collapse, I collapse.@ Nothing to be done about it."@
 ld c,":a;image\tachi\his_t05.jpg",%type_crossfade_fst
 
-`"That|| that's true."@
-` Hisui looks away as if she's sorry.\
+`"That is| yes, that is true, but|"@
+` Hisui lowers her eyes apologetically.\
 
 
-`"----"@
-` Seeing that, the thoughts that were in my head up to now went away.@
-` || Hisui is different from Kohaku.@
-` Kohaku-san is truly enjoying this situation, but Hisui sometimes wanders around like me.@
-` So she must have noticed me becoming desperate, and have gotten depressed herself.\
+`"————"@
+` And with that, the thoughts I'd been having a moment ago are gone.@
+` |Hisui isn't like Kohaku-san.@
+` Kohaku-san is thoroughly enjoying all this, but every so often Hisui looks as lost as I am.@ Just as she does now.@
+` Maybe that's why she's so quick to sense when I've given up on myself, and why it gets her down, too.\
 
 
 
-` || With Hisui like that, I can't expel my emotions onto her.@
-` What's still depressing is that even though I understand that, I still violate Hisui.\
+` |I can't bear to take my feelings out on Hisui when she's like this.@
+` And what depresses me is that there's a part of me that knows all this and still rapes her.\
 
 
-`"----I'm sorry.@ I'm going back to my room, so you can leave.@ I'm going to go to bed now, so I don't need dinner."@
+`"—Sorry.@ I'm going back to my room.@ Let me by.@ I'm going straight to sleep, so I won't need dinner."@
 ld c,":a;image\tachi\his_t23.jpg",%type_crossfade_fst
 
-`"|| Shiki-sama.@ Didn't you have something to see me about ||?"@
-` Hisui looks into my irritated face.@
+`"|Shiki-sama.@ Was there not something you wanted of me|?"@
+` Hisui peers up at me.@ My irritation must be written all over my face.@
 ` || If I keep seeing that expression of hers, I think I won't be able to resist violating her.@ 
 ` That has always been the pattern, and truthfully, my mind is overwhelmed with the desire to completely wreck Hisui.@
 ` After starting this kind of life, the brake within me has steadily lost its effectiveness.\
 
 
-`"----Go back to where you were working, Hisui.@ I told you I don't need you right now.@ I can't stand being around a servant who worries needlessly.@ Really."@
-` I said bluntly.@
+`"—Get back to your post, Hisui.@ I told you I didn't want anything from you.@ I can't stand the sight of a servant who fusses over me for no reason."@
+` I say it flat out.@
 ld c,":a;image\tachi\his_t21b.jpg",%type_crossfade_fst
 
-`"|| Yes.@ I apologize, Shiki-sama."@
-` || Like that, I suppressed it.@
-`"----"@
+`"|Yes.@ I beg your pardon, Shiki-sama."@
+` |And that's what hurts.@
+`"————"@
 ;
 cl c,%type_crossfade_mid
 
-` Keeping my mouth shut, I walked past Hisui.\
+` I bite back the words and walk past Hisui.\
 
 
 bg "image\bg\ima_10.jpg",%type_lcartain_mid
@@ -54909,21 +54909,21 @@ bg "image\bg\bg_40c.jpg",%type_crossfade_slw
 waveloop se11
 
 
-` Before I realized it, night was about to fall.@
-` I lay my tired body on the bed.@
-`"----"@
-` Fall asleep.@
-` I won't dream anyway, and when I open my eyes, morning will have come again.@
-` Breathing while awake like this, or breathing while sleeping like a plant, there is little difference.@
-` In that case, sleeping while not thinking is probably a little better than spending time awake not thinking.\
+` And before I know it, night has fallen.@
+` I lay my weary body down on the bed.@
+`"————"@
+` Go to sleep.@
+` I won't dream anyway.@ When I open my eyes, it'll just be morning again.@
+` I breathe when I'm awake.@ I breathe in my sleep, like a plant.@ There's hardly any difference.@
+` Then sleep is a little better, I suppose.@ Asleep, I do nothing but live.@ At least that way I don't have to think.\
 
 bg "image\bg\ima_10.jpg",%type_crossfade_mid
 
 
 
-` || However, that's just me pretending to be strong.@
-` When I wake up, I begin to desire them endlessly.@
-` After all, I'm only trying to fall asleep right now in order to not acknowledge that side of me.\
+` |But that's just a brave front.@
+` As long as I'm awake, there's no end to how much I want them both.@
+` The only reason I'm trying to get to sleep now is that I can't bring myself to admit it.\
 ;
 wavestop
 
@@ -54934,14 +54934,14 @@ br
 br
 br
 br
-`----A gurgling noise.@
-` It was something that sounded like droplets of water falling.\
+`—Drip.@
+` A sound like water dripping from somewhere.\
 
 
 br
-`"----"@
-` My mind is still drowsy.@
-` With my consciousness still asleep, I curiously wiggled my body a bit.\
+`"————"@
+` Still half asleep.@
+` I stir a little, turning over before I'm quite awake.\
 
 ` || Ng|| Mm|| Ah||@
 br
@@ -55199,34 +55199,34 @@ br
 
 
 *s545eroend
-`"|| Hisui."@
-`"|| Yes.@ If I can make Shiki-sama even a little happy, I want to do everything I can."@
-`"--------Idiot.@ Even if you don't do that."@
-` It's okay.@ I couldn't say those words.@
-` Since no matter what Hisui does for me, as long as I can't wake up from this dream--in the end, I'll harass Hisui.\
+`"|Hisui."@
+`"|Yes.@ If it would bring you even a little relief, Shiki-sama, I want to do everything in my power to help."@
+`"—Idiot.@ You don't have to—"@
+` I can't bring myself to finish the sentence.@
+` Because whatever Hisui does for me, as long as I don't wake from this dream—in the end, I'll only torment her again.\
 
 ;
 play "*12"
 
-`"|| But, well, as long as you do the things you can."@
-` Tonight, it will be fine just to sleep together like this.@
-` Either way, when tomorrow comes, this life will continue.@
-` If I'm going to meet the morning alone again--if Hisui is by my side, that restlessness might disappear.@
-`"Let's stay like this for tonight.@ What Hisui can do is more than enough."@
-`"--------Yes.@ If Shiki-sama wants it, I will be by your side until morning."\
+`"|Well, if you're willing to do whatever you can for me|"@
+` Maybe we could just go to sleep like this tonight, the two of us.@
+` Tomorrow it'll be the same life all over again.@
+` I'll open my eyes to another morning alone.@ But if only—if Hisui were there beside me, maybe that awful restlessness would go away.@
+`"Let's stay like this tonight.@ Just for as long as you can, Hisui."@
+`"—Yes.@ If that is what you wish, Shiki-sama, I will stay by your side until morning."\
 
 
-` Hisui nodded and left the room in order to wash her body.@
-` In that time I clean my body as well, and I'll probably spend the rest of the night vacantly and meaninglessly.\
+` Hisui nods and leaves the room for a little while to wash.@
+` I wash up in the meantime.@ Then we'll let the rest of the night slip by, doing nothing, for no reason at all.\
 
 ;
 bg "image\bg\ima_10.jpg",%type_crossfade_slw
 
-` || Maybe this was definitely something I dreamt.@
-` Living like this with Hisui, loving her, a world in which I can indulge in them.@
+` |Wasn't this just the sort of thing I'd dreamed of?@
+` A world where I could spend my days with Hisui like this, love her, and want them both.@
 ` Hisui and Kohaku.@
-` While unconscious I got to be that I wanted both of them equally.@
-` Because of that, right now I'm inside that wish.\
+` Without ever realizing it, I wanted them both in equal measure.@
+` And now here I am, living inside that wish.\
 
 
 ` |It all began with my own selfish dream.@
@@ -55256,13 +55256,13 @@ gosub *set_window_mm
 bg "image\bg\bg_42a.jpg",%type_nowaitdisp
 
 
-` I want both of them.@
-` This world was created from the beginning because I had wanted that.@
-` Then that's not an impossibility, and--by now, not something really special.@
-`"--------"@
-` Body heat returns to my tired body.@
-` || I don't know when it started to get dark, but it was already about dinnertime.@
-` I got up from the chair and walked towards the mansion that was dyed red.\
+` I want them both.@
+` That wish was what brought this world into being in the first place.@
+` So it's hardly impossible.@ And more to the point—by now it's hardly unusual, either.@
+`"————"@
+` A little warmth returns to my weary body.@
+` |When did the light begin to fade?@ It's evening already.@
+` I get up from my chair and head for the mansion as it begins to take on the red of sunset.\
 
 
 bg "image\bg\ima_10.jpg",%type_crossfade_mid
@@ -55270,20 +55270,20 @@ bg "image\bg\bg_39.jpg",%type_lcartain_mid
 
 
 ` I go into Kohaku's room.@
-`"Oh, please come in, Shiki-san.@ What is it, before dinner?"@
-` I send an emotionless gaze at Kohaku who speaks with a smile on her face.@
+`"Oh my, Shiki-san, do come in.@ What can I do for you just before dinner?"@
+` Kohaku greets me with a smile.@ I look back at her without a trace of feeling.@
 `"Kohaku, come to my room tonight."@
-`"--------I understand.@ If you're okay with me, I will gladly serve you."@
-` Kohaku shows me a tender smile as always.@
-`"Bring Hisui too, you got it.@ It would be wrong to exclude her."@
-`"--------Oh."@
-` Kohaku's smile turned from a cheerful one into one that seemed to be looking forward to something.\
+`"—Of course.@ If you'll have me, I'll be only too happy to serve you."@
+` Kohaku bows, the same gentle smile on her face as always.@
+`"And bring Hisui along.@ We wouldn't want to leave her out, would we?"@
+`"—Oh my."@
+` Something changes in Kohaku's smile.@ Where a moment ago she was merely cheerful, now she looks amused.\
 
 
-`"I understand.@ I'll make sure to tell Hisui, Shiki-san.@
-` || Yes, so that it doesn't end up like last time, I'll make sure to discipline her."@
-` A smile that makes me think of a little devil.@
-` Leaving Kohaku, whose voice sounded free and happy, I decided to go back to my room.\
+`"Very good, Shiki-san.@ I'll make sure Hisui-chan understands.@
+` |Yes, I'll see to her education myself, so we won't have a repeat of last time."@
+` A little devil's smile.@
+` I turn my back on Kohaku, her voice bright with amusement, and head back to my room.\
 
 bg "image\bg\ima_10.jpg",%type_crossfade_mid
 !w4000
@@ -55294,12 +55294,12 @@ bg "image\bg\bg_40d.jpg",%type_crossfade_mid
 
 
 
-` When the veil of night fell, they came to me.@
-`"You were waiting, right, Shiki-san?"@
-` Kohaku, no different from usual, and
-`"|| Please excuse me, Shiki-sama."@
-` Hisui, who is hesitant as if she's not used to it.@
-` Even though the two have the same face, you could say that their posture is the complete opposite.\
+` Night falls, and they come.@
+`"Sorry to keep you waiting, Shiki-san."@
+` Kohaku, just as she always is, and
+`"|If you will excuse me, Shiki-sama."@
+` Hisui, hesitant as ever.@ I suppose she'll never get used to it.@
+` They look exactly alike, and yet in every other way they're almost opposites.\
 
 
 `"--------"@
@@ -55869,8 +55869,8 @@ bg "image\bg\ima_11.jpg",%type_crossfade_slw
 bg "image\bg\ima_10.jpg",%type_crossfade_slw
 
 br
-` Thus, waking up is unpleasant.@
-` Like crawling out of mud, my consciousness awoke.\
+` And so I wake, heavy and slow.@
+` Coming up out of sleep is like crawling out of the mud.\
 
 bg "image\bg\ima_11.jpg",%type_crossfade_mid
 bg "image\bg\bg_40a.jpg",%type_crossfade_slw
@@ -55878,22 +55878,22 @@ bg "image\bg\bg_40a.jpg",%type_crossfade_slw
 play "*13"
 
 
-` I welcomed the morning.@
-` On my bed are two other people sleeping comfortably.@
+` Morning has come.@
+` The two of them are sleeping peacefully on the bed.@
 br
-`"|| Interesting.@ No breakfast this morning."@
+`"|Well, that's unusual.@ No breakfast this morning."@
 br
-` Muttering absent-mindedly, I turned my view to the window.\
+` I murmur it absently and look out the window.\
 
 
 
-` The time passes by peacefully as always.@
-` When the two open their eyes, what change will be waiting?@
-` || I already know the answer.@ The two will go back to their work as if nothing happened, and they won't fault me.\
-` That was what I expected.@
+` Time goes by as peacefully as ever.@
+` What will be different when they wake up?@
+` |I know the answer only too well.@ They'll each go back to work as though nothing had happened, and neither of them will blame me.\
+` That was what I wanted.@
 ` Hisui and Kohaku.@
-` I wanted these two people simultaneously, and when that wish came true, what must I have thought?@
-` || Already, I can't remember.\
+` I wanted them both at once.@ How did I feel when that wish came true?@
+` |I can't remember anymore.\
 
 ;
 bg "image\bg\ima_10.jpg",%type_crossfade_mid
