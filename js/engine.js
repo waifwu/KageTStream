@@ -80,6 +80,14 @@ export function variableText(s, cells = 44, oneByte = false) {
   return '`' + out + '`';
 }
 
+// data/script-old-lines.json (the length of each line, base 36) as where the lines began
+export function oldLines({ len, lines }) {
+  const starts = [];
+  let at = 0;
+  for (const n of lines.split(' ')) { starts.push(at); at += parseInt(n, 36) + 1; }
+  return { len, starts };
+}
+
 const GLOBAL_BORDER = 200;
 const NSC_VERSION = 296;
 
@@ -112,6 +120,8 @@ export class Engine {
     }
     // [line, name] of every label in order down the script: the label a line comes under (labelAt)
     this.labelLines = [...this.labels].map(([name, l]) => [l.line, name]).sort((a, b) => a[0] - b[0]);
+    // where the lines began in a script released before this one, for the saves made with it (placeSave)
+    this.oldScript = host.oldScript || null;
 
     // persistent (global) state
     this.nums = Object.create(null);
@@ -1031,11 +1041,73 @@ export class Engine {
     return this.snapshot;
   }
 
+  // Where a save stands in the script is kept as characters from its beginning (pc, stack,
+  // lastTilde), which is right only for the script it was made with. So that the wording can be
+  // changed without shutting anyone out, a save also says it by label: [label, lines below it,
+  // characters into that line]. A return place is counted from the end of its line instead (a
+  // negative number, the line's end being -1): a choice's wording stands before it.
+  markPlace(off, fromEnd) {
+    const line = this.lineOf(off);
+    const at = this.labelAt(line);
+    const start = this.lineStarts[line];
+    if (!fromEnd) return [at ? at[1] : '', at ? line - at[0] : line, /^[ \t]*$/.test(this.src.slice(start, off)) ? 0 : off - start];
+    let end = this.src.indexOf('\n', off);
+    if (end < 0) end = this.len;
+    return [at ? at[1] : '', at ? line - at[0] : line, off - end - 1];
+  }
+  findPlace(place) {
+    const [label, below, col] = place;
+    const l = label ? this.labels.get(label) : { line: 0 };
+    const line = l ? l.line + below : -1;
+    if (line < 0 || line >= this.lineStarts.length) return -1;
+    return this.placeIn(line, col);
+  }
+  placeIn(line, col) {
+    const start = this.lineStarts[line];
+    let end = this.src.indexOf('\n', start);
+    if (end < 0) end = this.len;
+    const off = col < 0 ? end + 1 + col : start + col;
+    return off < start || off > end ? -1 : off;
+  }
+  // a save made before places were kept by label, with the script of that time
+  findOld(off, fromEnd) {
+    const a = this.oldScript.starts;
+    // past its end come the lines every script is given at its own (see the constructor)
+    if (off >= this.oldScript.len) return this.scriptLen + off - this.oldScript.len;
+    let lo = 0, hi = a.length - 1;
+    while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (a[mid] <= off) lo = mid; else hi = mid - 1; }
+    const end = lo + 1 < a.length ? a[lo + 1] - 1 : this.oldScript.len - 1;
+    if (fromEnd) return this.placeIn(lo, off - end - 1);
+    const start = this.lineStarts[lo];
+    // a line of text begins at its mark, wherever in it the save stood
+    if (/^[ \t]*`/.test(this.src.slice(start, start + 80))) return start;
+    return this.placeIn(lo, off - a[lo]);
+  }
+  // The save with its places found in this script, or null when it belongs to another altogether.
+  placeSave(d) {
+    if (!d) return null;
+    if (d.scriptLen === this.scriptLen) return d;
+    let pc, stack, lastTilde;
+    if (d.at) {
+      pc = this.findPlace(d.at.pc);
+      stack = d.at.stack.map((p) => this.findPlace(p));
+      lastTilde = this.findPlace(d.at.tilde);
+    } else if (this.oldScript && d.scriptLen === this.oldScript.len) {
+      pc = this.findOld(d.pc, false);
+      stack = d.stack.map((o) => this.findOld(o, true));
+      lastTilde = this.findOld(d.lastTilde || 0, true);
+    } else return null;
+    if (pc < 0 || stack.some((o) => o < 0)) return null;
+    return Object.assign({}, d, { scriptLen: this.scriptLen, pc, stack, lastTilde: Math.max(0, lastTilde) });
+  }
+
   saveToSlot(no) {
     if (!this.snapshot) return false;
     this.flushGlobals(true);
     const { gfx, text } = this.host;
-    const data = Object.assign({ time: Date.now(), scriptLen: this.scriptLen }, this.snapshot);
+    const { pc, stack, lastTilde } = this.snapshot;
+    const at = { pc: this.markPlace(pc), stack: stack.map((o) => this.markPlace(o, true)), tilde: this.markPlace(lastTilde, true) };
+    const data = Object.assign({ time: Date.now(), scriptLen: this.scriptLen, at }, this.snapshot);
     data.text = text.pack(data.text);
     if (no <= this.saveNumber) {     // the reader's own slots carry a picture and a line of the page
       data.thumb = gfx.thumbnail ? gfx.thumbnail() || null : null;
@@ -1601,8 +1673,8 @@ def('savegame', function () {
 });
 def('loadgame', function () {
   const no = this.readInt();
-  const data = this.host.storage.loadSlot(no);
-  if (data && data.scriptLen === this.scriptLen) throw new Signal('load', data);
+  const data = this.placeSave(this.host.storage.loadSlot(no));
+  if (data) throw new Signal('load', data);
 });
 def('systemcall', async function () {
   this.ws();

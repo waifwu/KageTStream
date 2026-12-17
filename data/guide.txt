@@ -6,83 +6,83 @@ Format
 ---------------------------------------------------------------------------------------
 
 Day 1:
-(01) 4. Maybe I'll invade the Inui house?
-(02) 2. Steal some from Senpai in the tea room!
-(03) 2. No, I must attend class diligently.
-(04) 1. Drop by the tea room.
-(05) 3. Chat with Hisui.
-(06) 2. The hallucinations of the end of the world.
+(01) 4. A raid on the Inui house?!
+(02) 2. I'm getting Senpai to share hers in the tea room!
+(03) 2. No, I'll be a serious student and go to class.
+(04) 1. Drop in on the tea room.
+(05) 3. Talk with Hisui.
+(06) 2. The vision of the end of the world.
 
 ---------------------------------------------------------------------------------------
 
 Day 2:
-(01) 2. Stay at the mansion.
-(02) 3. I'll go to Akiha's room.
-(03) 1. Akiha's nap has to end!
+(01) 2. Spend the day at the mansion.
+(02) 3. Let's go to Akiha's room.
+(03) 1. Akiha must not go back to sleep! Stop her at all costs!
 
 ---------------------------------------------------------------------------------------
 
 Day 3:
-(01) 2. Stay at the mansion.
-(02) 4. Maybe I'll help Hisui.
-(03) 3. Find Hisui.
+(01) 2. Spend the day at the mansion.
+(02) 4. Maybe I'll give Hisui a hand.
+(03) 3. Look for Hisui.
 
 ---------------------------------------------------------------------------------------
 
 Day 4:
 (01) 1. Go to school.
 (02) 2. To Ciel-senpai's apartment.
-(03) 2. ...No, I want to be swayed.
-(04) 1. Eat at the cafeteria!
-(05) 1. I'll skip class.
-(06) 4. Go out into the street.
-(07) 1. Arcueid's place. 
-(08) 3. ......What about the inside of the closet? 
+(03) 2. ...Then again, I'd love to drift along.
+(04) 1. I'm eating in the cafeteria!
+(05) 1. Skip class.
+(06) 4. Head into town.
+(07) 1. Go to Arcueid's room.
+(08) 3. ...And what might be in the dresser, nya?
 
 ---------------------------------------------------------------------------------------
 
 Day 5:
 (01) 1. Go to school.
 (02) 1. To Arcueid's apartment.
-(03) 2. Chat with Arcueid a little more.
-(04) 3. Eat peacefully in the courtyard!
-(05) 2. No, I must attend class diligently.
-(06) 4. Go out into the street.
-(07) 1. Arcueid's place.
-(08) 2. I want to talk about the recent incidents.
-(09) 2. The hallucinations of the end of the world.
+(03) 2. Flirt with Arcueid a little longer.
+(04) 3. A modest lunch in the courtyard!
+(05) 2. No, I'll be a serious student and go to class.
+(06) 4. Head into town.
+(07) 1. Go to Arcueid's room.
+(08) 2. I want to ask about the strange things going on lately.
+(09) 2. The vision of the end of the world.
 
 ---------------------------------------------------------------------------------------
 
 Day 6:
-(01) 2. Stay at the mansion.
-(02) 8. I'm tired of the mansion. I'm going out!
-(03) 4. Visit Arihiko's place.
-(04) 1. I'll return to the mansion.
-(05) 2. Visit Akiha's room.
-(06) 1. Go for it!
+(01) 2. Spend the day at the mansion.
+(02) 8. ...I'm bored with the mansion. Out into the world!
+(03) 4. Drop by Arihiko's place.
+(04) 1. Let's go back to the mansion.
+(05) 2. Go to Akiha's room.
+(06) 1. ...The time has come!
 
 ---------------------------------------------------------------------------------------
 
 Day 7:
-(01) 2. Stay at the mansion.
-(02) 8. I'm tired of the mansion. I'm going out!
-(03) 2. Wait in the tea house.
+(01) 2. Spend the day at the mansion.
+(02) 8. ...I'm bored with the mansion. Out into the world!
+(03) 2. Laze around in a café.
 (04) 2. Have lunch with Akira-chan.
-(05) 1. I'll go out to eat!
-(06) 2. The Mobile Chinese Resturaunt Mark II.
+(05) 1. Let's eat out!
+(06) 2. The mobile stall, Chinese Diner Mark II.
 (UNLOCK: Ten Nights of Dream: A Story for the Evening)
 
 ---------------------------------------------------------------------------------------
 
 Day 8:
 (01) 1. Go to school.
-(02) 4. Maybe I'll invade the Inui house?
-(03) 2. Steal some from Senpai in the tea room!
-(04) 2. No, I must attend class diligently.
+(02) 4. A raid on the Inui house?!
+(03) 2. I'm getting Senpai to share hers in the tea room!
+(04) 2. No, I'll be a serious student and go to class.
 (05) 2. Stay in the classroom.
-(06) 2. Go visit Akiha's room.
-(07) 1. The murder cases that have been happening.
+(06) 2. Go to Akiha's room.
+(07) 1. The murders happening in town.
 
 (UNLOCK: Ten Nights of Dream: Nanako-chan SOS!)
 
@@ -91,86 +91,86 @@ Day 8:
 Day 9:
 (01) 1. Go to school.
 (02) 3. Straight to school.
-(03) 1. Go to school with Akiha.
-(04) 3. Maybe I'll drop by the courtyard?
-(05) 3. Eat peacefully in the courtyard!
-(06) 1. I'll eat lunch with Akiha.
-(07) 2. No, I must attend class diligently.
+(03) 1. Walk to school with Akiha.
+(04) 3. ...Stop by the courtyard?
+(05) 3. A modest lunch in the courtyard!
+(06) 1. Have lunch with Akiha.
+(07) 2. No, I'll be a serious student and go to class.
 (08) 3. Go straight home.
 (09) 1. Go home with Akiha.
-(10) 2. Go visit Akiha's room.
-(11) 3. Something that I'm forgetting.
+(10) 2. Go to Akiha's room.
+(11) 3. The thing I'm forgetting.
 
 ---------------------------------------------------------------------------------------
 
 Day 10:
 (01) 1. Go to school.
 (02) 3. Straight to school.
-(03) 2. Go to school alone.
-(04) 2. I'll go straight to class.
-(05) 2. No, it's the day of the cultural festival!
-(06) 2. Costume Rental and Photography 'Marble Phantasm.'
-(07) 1. Fourth floor, first year class.
-(08) 1. I must help the class!
+(03) 2. Walk to school alone.
+(04) 2. Head straight for the classroom.
+(05) 2. No, wait, today's the cultural festival!
+(06) 2. Costume Rental & Photo Studio 'Marble Phantasm'
+(07) 1. Fourth floor, the first-year classrooms.
+(08) 1. I've got to go help my class!
 
 ---------------------------------------------------------------------------------------
 
 Day 11:
 (01) 1. Go to school.
 (02) 3. Straight to school.
-(03) 2. Go to school alone.
-(04) 1. I'll stop by the Tea Ceremony Club room.
-(05) 2. No, it's the day of the cultural festival!
-(06) 1. Runaway Tea House 'Low Kick.'
-(07) 3. Second floor, third year class.
-(08) 2. Anyway, I'll stroll for now.
+(03) 2. Walk to school alone.
+(04) 1. Stop by the tea room.
+(05) 2. No, wait, today's the cultural festival!
+(06) 1. The Dine-and-Dash Café 'Low Kick'
+(07) 3. Second floor, the third-year classrooms.
+(08) 2. For now, just keep strolling, strolling along.
 
 ---------------------------------------------------------------------------------------
 
 Day 12:
-(01) 2. Stay at the mansion.
-(02) 8. I'm tired of the mansion, I'm going out!
-(03) 3. Go to the park.
-(04) 2. No, I'll linger in the streets a bit.
-(05) 1. To the main road.
-(06) 2. Dinner at the mansion is more than enough.
-(07) 5. Taking a stroll on the night streets.
+(01) 2. Spend the day at the mansion.
+(02) 8. ...I'm bored with the mansion. Out into the world!
+(03) 3. Let's go to the park.
+(04) 2. No, I'll stay in town a bit longer.
+(05) 1. To the main street.
+(06) 2. What's wrong with dinner at the mansion?
+(07) 5. Going for a walk through the town at night.
 
 ---------------------------------------------------------------------------------------
 
 Day 13:
-(01) 2. Stay at the mansion.
-(02) 7. I'll go sunbathing by the detached building.
-(03) 5. Go to the detached building.
-(04) 3. Something that I'm forgetting.
+(01) 2. Spend the day at the mansion.
+(02) 7. Bask in the sun at the detached house.
+(03) 5. Head over to the detached house.
+(04) 3. The thing I'm forgetting.
 
 ---------------------------------------------------------------------------------------
 
 Day 14:
 (01) 1. Go to school.
 (02) 2. To Ciel-senpai's apartment.
-(03) 2. ...No, I want to be swayed.
-(04) 2. Steal some from Senpai in the tea room!
-(05) 2. No, I must attend class diligently.
-(06) 4. Go out into the street.
-(07) 2. Ciel-senpai's place.
-(08) 1. It's about the killer.
-(09) 1. The murder cases that have been happening.
+(03) 2. ...Then again, I'd love to drift along.
+(04) 2. I'm getting Senpai to share hers in the tea room!
+(05) 2. No, I'll be a serious student and go to class.
+(06) 4. Head into town.
+(07) 2. Go to Ciel-senpai's room.
+(08) 1. ...It's about the killer.
+(09) 1. The murders happening in town.
 
 ---------------------------------------------------------------------------------------
 
 Day 15:
 (01) 1. Go to school.
 (02) 2. To Ciel-senpai's apartment.
-(03) 1. ...I mustn't be swayed.
-(04) 3. Maybe I'll drop by the courtyard?
-(05) 1. It's just another day.
-(06) 3. Eat peacefully in the courtyard!
-(07) 2. No, I must attend class diligently.
-(08) 4. Go out into the street.
-(09) 1. Arcueid's place.
-(10) 2. ...Check around the bed!
-(11) 2. The hallucinations of the end of the world.
+(03) 1. ...No, I mustn't just drift along.
+(04) 3. ...Stop by the courtyard?
+(05) 1. Just the usual classes.
+(06) 3. A modest lunch in the courtyard!
+(07) 2. No, I'll be a serious student and go to class.
+(08) 4. Head into town.
+(09) 1. Go to Arcueid's room.
+(10) 2. ...I want to search around the bed!
+(11) 2. The vision of the end of the world.
 
 (UNLOCK: Ten Nights of Dream: Hisui-chan, Inversion Impulse!)
 
@@ -179,46 +179,46 @@ Day 15:
 Day 16:
 (01) 1. Go to school.
 (02) 1. To Arcueid's apartment.
-(03) 1. Peacefully go to school.
-(04) 1. I'll stop by the Tea Ceremony Club room.
-(05) 2. No, it's the day of the cultural festival!
-(06) 3. Mysterious Movie Theater 'Planetarium.'
-(07) 2. Third floor, second year class.
-(08) 1. I must help the class!
+(03) 1. ...Be good and go to school.
+(04) 1. Stop by the tea room.
+(05) 2. No, wait, today's the cultural festival!
+(06) 3. The Mysterious Cinema 'Planetarium'
+(07) 2. Third floor, the second-year classrooms.
+(08) 1. I've got to go help my class!
 
 ---------------------------------------------------------------------------------------
 
 Day 17:
 (01) 1. Go to school.
 (02) 3. Straight to school.
-(03) 2. Go to school alone.
-(04) 3. Maybe I'll drop by the courtyard?
-(05) 2. No, it's the day of the cultural festival!
-(06) 1. Runaway Tea House 'Low Kick.'
-(07) 1. Fourth floor, first year class.
-(08) 1. I must help the class!
+(03) 2. Walk to school alone.
+(04) 3. ...Stop by the courtyard?
+(05) 2. No, wait, today's the cultural festival!
+(06) 1. The Dine-and-Dash Café 'Low Kick'
+(07) 1. Fourth floor, the first-year classrooms.
+(08) 1. I've got to go help my class!
 
 ---------------------------------------------------------------------------------------
 
 Day 18:
-(01) 2. Stay at the mansion.
-(02) 8. I'm tired of the mansion. I'm going out!
+(01) 2. Spend the day at the mansion.
+(02) 8. ...I'm bored with the mansion. Out into the world!
 (03) 1. Go to Arcueid's place.
-(04) 1. Eeeht! Come what may!
+(04) 1. Argh, whatever happens, happens!
 
 (UNLOCK: Ten Nights of Dream: Crimson Moon)
 
 ---------------------------------------------------------------------------------------
 
 Day 19:
-(01) 2. Stay at the mansion.
-(02) 8. I'm tired of the mansion. I'm going out!
-(03) 3. Go to the park.
-(04) 2. No, I'll linger in the streets a bit.
+(01) 2. Spend the day at the mansion.
+(02) 8. ...I'm bored with the mansion. Out into the world!
+(03) 3. Let's go to the park.
+(04) 2. No, I'll stay in town a bit longer.
 (05) 2. To the intersection.
-(06) 2. Dinner at the mansion is more than enough.
-(07) 5. ...Eh? Another dream?
-(08) 7. How about both Kohaku-san and Hisui?
+(06) 2. What's wrong with dinner at the mansion?
+(07) 5. ...Um, a dream?
+(08) 7. How about Hisui and Kohaku-san together?
 
 (UNLOCK: Ten Nights of Dream: Flower of Thanatos)
 
@@ -227,17 +227,17 @@ Day 19:
 Day 20:
 (01) 1. Go to school.
 (02) 3. Straight to school.
-(03) 1. Go to school with Akiha.
-(04) 3. Maybe I'll drop by the courtyard?
-(05) 1. It's just another day.
-(06) 3. Eat peacefully in the courtyard!
-(07) 1. I'll eat lunch with Akiha.
-(08) 2. No, I must attend class diligently.
+(03) 1. Walk to school with Akiha.
+(04) 3. ...Stop by the courtyard?
+(05) 1. Just the usual classes.
+(06) 3. A modest lunch in the courtyard!
+(07) 1. Have lunch with Akiha.
+(08) 2. No, I'll be a serious student and go to class.
 (09) 3. Go straight home.
 (10) 2. Go home alone.
-(11) 4. Go visit Kohaku-san's room.
-(12) 2. ...Just a little won't hurt, will it?
-(13) 4. Extermination of the cat demon in the detached building.
+(11) 4. Go to Kohaku-san's room.
+(12) 2. ...J-Just a little couldn't hurt, could it?
+(13) 4. Hunting the monster cat in the detached house.
 
 ---------------------------------------------------------------------------------------
 
@@ -247,12 +247,12 @@ Day 21:
 ---------------------------------------------------------------------------------------
 
 Day 22:
-(01) 2. Stay at the mansion.
-(02) 7. I'll go sunbathing by the detached building.
+(01) 2. Spend the day at the mansion.
+(02) 7. Bask in the sun at the detached house.
 
 (KEY 1 FOUND)
 
-(03) 6. What's in Makihisa's Room?
+(03) 6. Would there be somethin' in Makihisa's room, hmm?
 
 "Tsukihime, The How and Why!"
 
@@ -263,21 +263,21 @@ or just randomly click and get it over with.
 ---------------------------------------------------------------------------------------
 
 Day 23:
-(01) 2. Stay at the mansion.
-(02) 8. I'm tired of the mansion. I'm going out!
-(03) 5. To Ciel-senpai's place.
-(04) 2. All right, I'll postpone the studying until tomorrow!
-(05) 2. ......If one swallows poison, then one must finish it.
+(01) 2. Spend the day at the mansion.
+(02) 8. ...I'm bored with the mansion. Out into the world!
+(03) 5. Go to Ciel-senpai's place.
+(04) 2. Nah, leave the studying till tomorrow!
+(05) 2. ...In for a penny, in for my life. I'm with her to the end.
 
 ---------------------------------------------------------------------------------------
 
 Day 24:
-(01) 2. Stay at the mansion.
-(02) 1. It would be nice to rest in my room.
+(01) 2. Spend the day at the mansion.
+(02) 1. Resting in my room wouldn't be so bad...
 (03) 1. Sleep in my room.
-(04) 2. Dinner at the mansion is more than enough.
-(05) 5. ...Eh? Another dream?
-(06) 1. It must be Arcueid.
+(04) 2. What's wrong with dinner at the mansion?
+(05) 5. ...Um, a dream?
+(06) 1. It's got to be Arcueid.
 
 (UNLOCK: Ten Nights of Dream: Imogirisou)
 
@@ -286,52 +286,52 @@ Day 24:
 Day 25:
 (01) 1. Go to school.
 (02) 3. Straight to school.
-(03) 1. Go to school with Akiha.
-(04) 3. Maybe I'll drop by the courtyard?
-(05) 3. Was it... the athletic festival? 
+(03) 1. Walk to school with Akiha.
+(04) 3. ...Stop by the courtyard?
+(05) 3. ...Wasn't it... the athletic festival?
 
 ---------------------------------------------------------------------------------------
 
 Day 26:
 (01) 1. Go to school.
 (02) 3. Straight to school.
-(03) 1. Go to school with Akiha.
-(04) 3. Maybe I'll drop by the courtyard?
-(05) 2. No, it's the day of the culture festival!
-(06) 1. Runaway Tea House 'Low Kick.'
-(07) 1. Fourth floor, first year class.
-(08) 1. I must help the class!
+(03) 1. Walk to school with Akiha.
+(04) 3. ...Stop by the courtyard?
+(05) 2. No, wait, today's the cultural festival!
+(06) 1. The Dine-and-Dash Café 'Low Kick'
+(07) 1. Fourth floor, the first-year classrooms.
+(08) 1. I've got to go help my class!
 
 ---------------------------------------------------------------------------------------
 
 Day 27:
-(01) 2. Stay at the mansion.
-(02) 2. I'll go to the Nanaya's Forest.
+(01) 2. Spend the day at the mansion.
+(02) 2. Go to the Nanaya forest.
 (03) 1. Sleep in my room.
-(04) 2. Dinner at the mansion is more than enough.
-(05) 5. ...Eh? Another dream?
-(06) 6. ...For some reason that child pops up in my head. (H-Scene)
+(04) 2. What's wrong with dinner at the mansion?
+(05) 5. ...Um, a dream?
+(06) 6. ...For some reason, I pictured that girl. (H-Scene)
 
 ---------------------------------------------------------------------------------------
 
 Day 28:
-(01) 2. Stay at the mansion.
-(02) 5. I'll visit Kohaku-san.
-(03) 4. Help Kohaku-san.
-(04) 1. I'll go out to eat!
-(05) 1. The Indian resturaunt Messian.
-(06) 1. The murder cases that have been happening.
+(01) 2. Spend the day at the mansion.
+(02) 5. Let's go visit Kohaku-san in her room.
+(03) 4. Help Kohaku-san out.
+(04) 1. Let's eat out!
+(05) 1. The Indian restaurant, Messian.
+(06) 1. The murders happening in town.
 
 ---------------------------------------------------------------------------------------
 
 Day 29:
 (01) 1. Go to school.
 (02) 1. To Arcueid's apartment.
-(03) 2. Chat with Arcueid a little more.
-(04) 2. Steal some from Senpai in the tea room!
-(05) 2. No, I must attend class diligently.
-(06) 4. Go out into the street.
-(07) 3. ...the back alley.
+(03) 2. Flirt with Arcueid a little longer.
+(04) 2. I'm getting Senpai to share hers in the tea room!
+(05) 2. No, I'll be a serious student and go to class.
+(06) 4. Head into town.
+(07) 3. ...Head for the back alley.
 (08) 1. Stay in my room.
 
 (UNLOCK: Ten Nights of Dream: Dawn)
@@ -339,9 +339,9 @@ Day 29:
 ---------------------------------------------------------------------------------------
 
 Day 30:
-(01) 2. Stay at the mansion.
-(02) 7. I'll go sunbathing by the detached building.
-(03) 6. What's in Makihisa's Room?
+(01) 2. Spend the day at the mansion.
+(02) 7. Bask in the sun at the detached house.
+(03) 6. Would there be somethin' in Makihisa's room, hmm?
 
 "Tsukihime, The How and Why!"
 
@@ -351,204 +351,204 @@ or you'll do exactly what you did on Day 22 again.
 
 Answers:
 
-Common Knowledge
+General Knowledge
 
 (01) 3. Venus.
 (02) 4. Italy.
 (03) 1. Ko.
-(04) 4. Funajima.
-(05) 5. Consumer Electronics.
+(04) 4. Ganryuujima.
+(05) 5. Peanuts.
 (06) 3. Around minus 273 degrees.
-(07) 4. Kill him.
-(08) 5. Horse.
-(09) 1. Root Vegetable.
-(10) 2. Pheasant.
+(07) 4. The doctor.
+(08) 5. The horse.
+(09) 1. The cabbage family.
+(10) 2. The pheasant.
 
 Tsukihime Main Story
 
-(01) 3. Golden.
-(02) 3. Escaping as a tourist out of season.
+(01) 3. Gold.
+(02) 3. Running away on package tours in the off-season.
 (03) 2. Red.
-(04) 3. Asagami Academy.
-(05) 1. Nrvnqsr.
-(06) 3. On the eighth day.
+(04) 3. Asagami Girls' Academy.
+(05) 1. Nero.
+(06) 3. The eighth day.
 (07) 1. Nrvnqsr Chaos.
 (08) 5. Arima.
-(09) 2. Wolf.
-(10) 1. The always cool Kohaku-san.
+(09) 2. The wolf.
+(10) 1. The ever-lovely Kohaku-san.
 
 Summer Festival
 
 (01) 1. The first question!
-(02) 3. A Bunbukucha Kettle.
-(03) 2. Two Pieces.
-(04) 3. The Dark Six.
-(05) 5. Flash of the Dimensional Ninja.
+(02) 3. A Bunbuku Teakettle.
+(03) 2. Two slices.
+(04) 3. -tessen.
+(05) 5. Three-Dimensional Ninja Action.
 (06) 2. Twice...?
-(07) 4. Hitman Style.
-(08) 2. Broomstick Girl Magical Amber.
+(07) 4. The hitman style.
+(08) 2. Broom Girl Magical Amber.
 (09) 2. Jinan Sougen.
 (10) 4. Canadian.
 
 (SECOND KEY FOUND)
 
-(04) 2. Dinner at the mansion is more than enough.
-(05) 1. The murder cases that have been happening.
+(04) 2. What's wrong with dinner at the mansion?
+(05) 1. The murders happening in town.
 
 ---------------------------------------------------------------------------------------
 
 Day 31:
-(01) 2. Stay at the mansion.
-(02) 8. I'm tired of the mansion. I'm going out!
-(03) 2. Wait in the tea house.
+(01) 2. Spend the day at the mansion.
+(02) 8. ...I'm bored with the mansion. Out into the world!
+(03) 2. Laze around in a café.
 (04) 2. Have lunch with Akira-chan.
-(05) 1. I'll go out to eat!
-(06) 3. Barbecue at Dai Teito in the neighboring town.
+(05) 1. Let's eat out!
+(06) 3. The barbecue house Dai Teito, in the next town.
 
 ---------------------------------------------------------------------------------------
 
 Day 32:
-(01) 2. Stay at the mansion.
-(02) 8. I'm tired of the mansion. I'm going out!
-(03) 5. Go to the Jinan Hospital.
-(04) 2. No, I'll linger in the streets a bit.
+(01) 2. Spend the day at the mansion.
+(02) 8. ...I'm bored with the mansion. Out into the world!
+(03) 5. Head over to the Jinan Clinic.
+(04) 2. No, I'll stay in town a bit longer.
 (05) 2. To the intersection.
-(06) 2. Dinner at the mansion is more than enough.
-(07) 2. The hallucinations of the end of the world.
+(06) 2. What's wrong with dinner at the mansion?
+(07) 2. The vision of the end of the world.
 
 (UNLOCK: Ten Nights of Dream: Red Demon God)
 
 ---------------------------------------------------------------------------------------
 
 Day 33:
-(01) 2. Stay at the mansion.
-(02) 3. I'll go to Akiha's room.
-(03) 2. .....No, wait... disturbing a nap isn't good.
-(04) 4. Help Kohaku-san.
-(05) 2. Dinner at the mansion is more than enough.
-(06) 3. Something that I'm forgetting.
+(01) 2. Spend the day at the mansion.
+(02) 3. Let's go to Akiha's room.
+(03) 2. ...No, wait. If she's sleepy, I shouldn't disturb her.
+(04) 4. Help Kohaku-san out.
+(05) 2. What's wrong with dinner at the mansion?
+(06) 3. The thing I'm forgetting.
 
 ---------------------------------------------------------------------------------------
 
 Day 34:
 (01) 1. Go to school.
 (02) 1. To Arcueid's apartment.
-(03) 2. Chat with Arcueid a little more.
-(04) 2. Steal some from Senpai in the tea room!
-(05) 2. No, I must attend class diligently.
-(06) 4. Go out into the street.
-(07) 1. Arcueid's place.
+(03) 2. Flirt with Arcueid a little longer.
+(04) 2. I'm getting Senpai to share hers in the tea room!
+(05) 2. No, I'll be a serious student and go to class.
+(06) 4. Head into town.
+(07) 1. Go to Arcueid's room.
 
 ---------------------------------------------------------------------------------------
 
 Day 35:
 (01) 1. Go to school.
 (02) 1. To Arcueid's apartment.
-(03) 1. Peacefully go to school.
-(04) 3. Maybe I'll drop by the courtyard?
-(05) 1. It's just another day.
-(06) 2. Steal some from Senpai in the tea room!
-(07) 2. No, I must attend class diligently.
-(08) 4. Go out into the street.
-(09) 2. Ciel-senpai's place.
-(10) 3. .....Check out Senpai's closet!!
+(03) 1. ...Be good and go to school.
+(04) 3. ...Stop by the courtyard?
+(05) 1. Just the usual classes.
+(06) 2. I'm getting Senpai to share hers in the tea room!
+(07) 2. No, I'll be a serious student and go to class.
+(08) 4. Head into town.
+(09) 2. Go to Ciel-senpai's room.
+(10) 3. ...I wanna know what's in Senpai's dresser, woof!
 
 ---------------------------------------------------------------------------------------
 
 Day 36:
-(01) 2. Stay at the mansion.
-(02) 2. I'll go to the Nanaya's Forest.
-(03) 2. Will this chance be big enough---?!
-(04) 2. Will this chance be big enough---?!
-(05) 2. Will this chance be big enough---?!
+(01) 2. Spend the day at the mansion.
+(02) 2. Go to the Nanaya forest.
+(03) 2. ...No, an opening this small won't do—!
+(04) 2. ...No, an opening this small won't do—!
+(05) 2. ...No, an opening this small won't do—!
 (Yes, this is correct - pick the second choice three times in a row!)
 
 ---------------------------------------------------------------------------------------
 
 Day 37:
-(01) 2. Stay at the mansion.
-(02) 8. I'm tired of the mansion. I'm going out!
+(01) 2. Spend the day at the mansion.
+(02) 8. ...I'm bored with the mansion. Out into the world!
 (03) 1. Go to Arcueid's place.
-(04) 2. No, I need to calm down and go back!
-(05) 1. I'll return to the mansion.
-(06) 2. Visit Akiha's room.
-(07) 2. Dinner at the mansion is more than enough.
-(08) 2. The hallucinations of the end of the world.
+(04) 2. No, stay cool and collected, the very soul of propri-whatsit!
+(05) 1. Let's go back to the mansion.
+(06) 2. Go to Akiha's room.
+(07) 2. What's wrong with dinner at the mansion?
+(08) 2. The vision of the end of the world.
 
 ---------------------------------------------------------------------------------------
 
 Day 38:
 (01) 1. Go to school.
 (02) 1. To Arcueid's apartment.
-(03) 1. Peacefully go to school.
-(04) 3. Maybe I'll drop by the courtyard?
-(05) 1. It's just another day.
-(06) 2. Steal some from Senpai in the tea room!
-(07) 2. No, I must attend class diligently.
-(08) 4. Go out into the street.
-(09) 2. Ciel-senpai's place.
-(10) 2. ...Excuse myself.
-(11) 3. Something that I'm forgetting.
+(03) 1. ...Be good and go to school.
+(04) 3. ...Stop by the courtyard?
+(05) 1. Just the usual classes.
+(06) 2. I'm getting Senpai to share hers in the tea room!
+(07) 2. No, I'll be a serious student and go to class.
+(08) 4. Head into town.
+(09) 2. Go to Ciel-senpai's room.
+(10) 2. ...Drop in, just for a little while.
+(11) 3. The thing I'm forgetting.
 
 (UNLOCK: Ten Nights of Dream: The Tohno Family Con Game)
 
 ---------------------------------------------------------------------------------------
 
 Day 39:
-(01) 2. Stay at the mansion.
-(02) 8. I'm tired of the mansion. I'm going out!
+(01) 2. Spend the day at the mansion.
+(02) 8. ...I'm bored with the mansion. Out into the world!
 (03) 6. Go to Ciel-senpai's place.
-(04) 2. All right, I'll postpone the studying until tomorrow!
-(05) 1. .....Run away without Senpai.....
-(06) 1. I'll return to the mansion.
-(07) 2. Visit Akiha's room.
-(08) 2. Maybe I'd rather not...?
-(09) 1. I'll go out to eat!
-(10) 1. The Indian resturaunt Messian.
-(11) 3. Something that I'm forgetting.
+(04) 2. Nah, leave the studying till tomorrow!
+(05) 1. ...Leave Senpai behind and run...
+(06) 1. Let's go back to the mansion.
+(07) 2. Go to Akiha's room.
+(08) 2. ...Has the time come?
+(09) 1. Let's eat out!
+(10) 1. The Indian restaurant, Messian.
+(11) 3. The thing I'm forgetting.
 
 ---------------------------------------------------------------------------------------
 
 Day 40:
-(01) 2. Stay at the mansion.
-(02) 8. I'm tired of the mansion. I'm going out!
+(01) 2. Spend the day at the mansion.
+(02) 8. ...I'm bored with the mansion. Out into the world!
 (03) 6. Go to Ciel-senpai's place.
-(04) 1. Right, I must study for the tests!
+(04) 1. That's right, we have to study for the test!
 
 ---------------------------------------------------------------------------------------
 
 Day 41:
 (01) 1. Go to school.
 (02) 1. To Arcueid's apartment.
-(03) 1. Peacefully go to school.
-(04) 3. Maybe I'll drop by the courtyard?
-(05) 1. It's just another day.
-(06) 2. Steal some from Senpai in the tea room!
-(07) 2. No, I must attend class diligently.
+(03) 1. ...Be good and go to school.
+(04) 3. ...Stop by the courtyard?
+(05) 1. Just the usual classes.
+(06) 2. I'm getting Senpai to share hers in the tea room!
+(07) 2. No, I'll be a serious student and go to class.
 (08) 2. Stay in the classroom.
 (09) 1. Stay in my room.
-(10) 3. Something that I'm forgetting.
+(10) 3. The thing I'm forgetting.
 
 (UNLOCK: Ten Nights of Dream: Good luck, Ciel-Sensei)
 
 ---------------------------------------------------------------------------------------
 
 Day 42:
-(01) 2. Stay at the mansion.
-(02) 4. Maybe I'll help Hisui.
-(03) 4. Help Kohaku-san.
-(04) 2. Dinner at the mansion is more than enough.
-(05) 3. Something that I'm forgetting.
+(01) 2. Spend the day at the mansion.
+(02) 4. Maybe I'll give Hisui a hand.
+(03) 4. Help Kohaku-san out.
+(04) 2. What's wrong with dinner at the mansion?
+(05) 3. The thing I'm forgetting.
 
 ---------------------------------------------------------------------------------------
 
 Day 43:
-(01) 2. Stay at the mansion.
-(02) 8. I'm tired of the mansion. I'm going out!
+(01) 2. Spend the day at the mansion.
+(02) 8. ...I'm bored with the mansion. Out into the world!
 (03) 1. Go to Arcueid's place.
-(04) 2. No, I need to calm down and go back!
-(05) 1. I'll return to the mansion.
-(05) 4. Help Kohaku-san.
+(04) 2. No, stay cool and collected, the very soul of propri-whatsit!
+(05) 1. Let's go back to the mansion.
+(05) 4. Help Kohaku-san out.
 
 ---------------------------------------------------------------------------------------
 
@@ -560,30 +560,30 @@ There are two possible endings to the game. You do not need to save here, as sta
 Normal End:
 Day 44:
 
-(01) 2. Stay at the mansion.
-(02) 6. I'll go sunbathing in the courtyard.
-(03) ......I gaze at the blood on my finger. (Ending 1)
+(01) 2. Spend the day at the mansion.
+(02) 6. Bask in the sun in the courtyard.
+(03) ...She gazes at the blood on my finger. (Ending 1)
 
 r e p e a t a g a i n . . .
 
 Day 45: Select "op" instead of "a day."
 
-(01) 2. Run in front of the dump truck. 
+(01) 2. Dash out in front of the dump truck.
 
 Day 46: Select "ep."
 
 True End:
 Day 44:
 
-(01) 2. Stay at the mansion.
-(02) 6. I'll go sunbathing in the courtyard.
-(03) ......I shake my head uneasily. (H-Scene Warning!)
+(01) 2. Spend the day at the mansion.
+(02) 6. Bask in the sun in the courtyard.
+(03) ...With a troubled look, she shakes her head. (H-Scene Warning!)
 
 r e p e a t a g a i n . . .
 
 Day 45: Select "op" instead of "a day."
 
-(01) 2. Run in front of the dump truck. 
+(01) 2. Dash out in front of the dump truck.
 
 Day 46: Select "ep."
 

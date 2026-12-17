@@ -354,7 +354,7 @@ export class UI {
     for (let no = 1; no <= e.saveNumber; no++) {
       const d = this.host.storage.loadSlot(no);
       const info = d ? { time: d.time, thumb: d.thumb, excerpt: d.excerpt } : null;
-      out.push({ no, info, disabled: forLoad && (!d || d.scriptLen !== e.scriptLen) });
+      out.push({ no, info, disabled: forLoad && !e.placeSave(d) });
     }
     return out;
   }
@@ -377,7 +377,7 @@ export class UI {
     const no = await shell.saves(pageTitle(e.saveName[1]) || 'Load game', 'Choose a page to return to', this.slots(true), true);
     if (!no) return;
     if (!(await shell.confirm('Return to No. ' + String(no).padStart(2, '0') + '?', 'Anything not saved since is left behind.'))) return;
-    const data = storage.loadSlot(no);
+    const data = e.placeSave(storage.loadSlot(no));
     if (data) throw new Signal('load', data);
   }
 

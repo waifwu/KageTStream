@@ -1,5 +1,5 @@
 // Boot: load the extracted game data, show the opening page, wire the engine to the shell.
-import { Engine } from './engine.js';
+import { oldLines, Engine } from './engine.js';
 import { Gfx, Loader, W, H } from './gfx.js';
 import { TextLayer, FONTS, setStoryFont } from './text.js';
 import { AudioSys } from './audio.js';
@@ -194,7 +194,7 @@ async function boot() {
   // script-pt.txt, script-es.txt: see tools/extract.py) Settings offers the choice, and `lang` is the
   // one in use. The English script is read either way: the flowchart, the track names and the guide
   // are made from it, so those pages are the same in every language.
-  let manifest = null, script = null, refScript = null, lang = 'en', failed = false, guideText = '';
+  let manifest = null, script = null, refScript = null, lang = 'en', failed = false, guideText = '', oldScript = null;
   const languages = () => LANGUAGES.filter(([, l]) => l === 'en' || (manifest && manifest.files.includes(scriptOf(l))));
   const loading = (async () => {
     try {
@@ -210,6 +210,10 @@ async function boot() {
       }
       if (manifest.files.includes('guide.txt')) {
         try { const g = await fetch(DATA + 'guide.txt'); if (g.ok) guideText = await g.text(); } catch (e) { /* no guide */ }
+      }
+      // English saves made before the wording was redone: where the lines of that script began (engine.js findOld)
+      if (lang === 'en' && manifest.files.includes('script-old-lines.json')) {
+        try { const o = await fetch(DATA + 'script-old-lines.json'); if (o.ok) oldScript = oldLines(await o.json()); } catch (e) { /* those saves stay shut */ }
       }
       try {
         const font = new FontFace('NSFont', 'url(' + DATA + 'default.ttf)');
@@ -727,6 +731,7 @@ async function boot() {
     unlocked: () => !!settings.unlockAll,
     refScript,                                   // the English script: the flowchart and track names are read from it
     lang,                                        // the script's language: what has been read is kept for each
+    oldScript,
     sceneNames: lang === 'chs' ? sceneNamesChinese(script) : lang === 'ja' ? sceneNames(script) : SCENE_IS[lang] ? sceneNamesLatin(script, SCENE_IS[lang]) : null,
     // the options of a choice in the walkthrough's (English) wording, for the guide
     guideTexts: lang === 'en' ? null : choiceTranslator(script, refScript),

@@ -9,10 +9,11 @@ import { W, H } from './gfx.js';
 
 // The story can be set in the game's own face or in one of the reader's. The game's font draws
 // "|" as an ellipsis and "^" as a blank, so the other faces are given the real characters.
+// It has no em dash, but a bar of the same width, which stands in for it.
 // `scale` is the letter size against the game's, `lead` the line pitch against the game's.
 const SUBST = { '|': '…', '^': ' ' };
 export const FONTS = {
-  original: { stack: '"NSFont", "MS Gothic", "Hiragino Kaku Gothic ProN", monospace', scale: 1, lead: 1, map: null },
+  original: { stack: '"NSFont", "MS Gothic", "Hiragino Kaku Gothic ProN", monospace', scale: 1, lead: 1, map: { '—': '―' } },
   serif: { stack: '"Palatino Linotype", Palatino, "Book Antiqua", "URW Palladio L", "TeX Gyre Pagella", Georgia, "Hiragino Mincho ProN", "Yu Mincho", serif', scale: 1.08, lead: 1.2, map: SUBST },
   sans: { stack: '"Helvetica Neue", Helvetica, Arial, "Hiragino Kaku Gothic ProN", "Yu Gothic", system-ui, sans-serif', scale: 1, lead: 1.16, map: SUBST },
 };
