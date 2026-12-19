@@ -37075,13 +37075,13 @@ br
 ` The sky deep among the mountains was high, and shallow, and so clear that an outstretched hand might have touched the stars.@
 br
 ` Surely no other land lay so near the celestial bodies.@
-` It was high country; but if height alone were the contest, there would be dozens of other lands to boast a loftier peak.@
+` It was high country; but if height alone were the contest, there would be dozens of other lands that could boast a greater elevation.@
 ` That was not why this land was near to heaven.@ It was near because this, and no other, was the place where they came into being.\
 
 
 ` There are times when the look of the moon is nothing short of divine.@
 ` A moon so vast that it covers all the sky overhead is like a canopy, and its sheer size wakes a kind of dread.@
-` Will the moon not fall? the ancients said.@
+` Might not the moon come falling down? the ancients said.@
 br
 ` And that, they said, is the end of the world.!w4000@
 
@@ -37126,12 +37126,12 @@ waveloop se11
 br
 `—And was that not the heart of the matter?@
 br
-` They were brought forth, it is said, as the feelers of nature.@
+` They were brought forth, it is said, as nature's sense of touch.@
 ` But the mold from which they were cast, the Original One: what was he?\
 
 
 ` The planet made them in the likeness of man.@
-` But before that.@ What was it that first moved the planet to bring forth such feelers as the True Ancestors?@
+` But before that.@ What was it that first moved the planet to bring forth such a sense of touch as the True Ancestors?@
 ` The cause of the moon's hold over them.@
 ` The reason why they, who ought to be perfect, are imperfect.@
 br
@@ -37466,7 +37466,7 @@ ld c,":a;image\tachi\hime_t01.jpg",%type_crossfade_mid
 
 ld c,":a;image\tachi\hime_t02.jpg",%type_crossfade_mid
 `"But you might learn by it, might you not?@ Your own method will one day fail, when its purity can be kept no longer.@ The spirit of a human being cannot endure the outer air unless it is packed in flesh.@ Change into a Dead Apostle as you will, so long as you were human at the first, you cannot escape being worn away.@
-` Then you ought to keep a successor in readiness, as this self has done.@ Only when there arises a successor of the same order as this flesh does the Crimson Moon take possession.@ Should that one fall, then beyond all doubt this self shall rule her.@ With such a formula one need not, as you do, heap up numbers to no purpose and simplify oneself."\
+` Then you ought to keep a successor in readiness, as this self has done.@ Only when there arises a successor of the same order as this flesh does the Crimson Moon take possession.@ Should that one fall, then beyond all doubt this self shall rule her.@ With such a formula one need not, as you do, pile repetition upon repetition to no purpose and simplify oneself."\
 
 
 `"With respect, that simplification is precisely my aim.@ The self is a superfluous thing, and I pare it away.@ Whatever might exert an influence, I wish to keep to the barest minimum.@
@@ -37475,7 +37475,7 @@ ld c,":a;image\tachi\hime_t02.jpg",%type_crossfade_mid
 
 ld c,":a;image\tachi\hime_t01.jpg",%type_crossfade_mid
 `"Oh?@ Boldly spoken.@ Do you claim to comprehend what this self is?"@
-`"I comprehend nothing.@ All that I know is that your factory does not perform very well.@ After you had been born as the Ultimate One, the things that were brought forth in your wake were far too imperfect.@
+`"I comprehend no such thing.@ All that I know is that your factory does not perform very well.@ After you had been born as the Ultimate One, the things that were brought forth in your wake were far too imperfect.@
 ` Only the first went well, and that was you.@ All the True Ancestors who followed were mere failures, were they not?@ And so you decided to intervene.@ The True Ancestors were nothing but a phenomenon, occurring as need required; and you spread the teaching by which True Ancestors might be brought forth by the hands of True Ancestors.@
 ` There was one reason.@ You had to have, at any cost, a True Ancestor of the same purity as yourself."\
 
@@ -37499,11 +37499,11 @@ ld c,":a;image\tachi\hime_t01.jpg",%type_crossfade_mid
 
 ld c,":a;image\tachi\hime_t02.jpg",%type_crossfade_mid
 `"||||"@
-`"The Twenty-Seven Ancestors themselves are no more than the footprints of your struggling.@ Strive as you might, no True Ancestor of the same purity as yourself would be born, and so you tried one means after another.@
+`"The Twenty-Seven Dead Apostle Ancestors themselves were never more than the tracks left by your struggling.@ Strive as you might, no True Ancestor of the same purity as yourself would be born, and so you tried one means after another.@
 ` One of the results was Altrouge Brunestud, but she too has yet to reach the heights needed to receive the Crimson Moon.@ |No.@ Since she has the Beast of Gaia for her servant, she is in a sense a monster greater than the Crimson Moon; but she herself is far too unstable."\
 
 
-`"And then, by an irony, the one for whom you had waited so long was born out of that natural occurrence on which you had given up.@
+`"And the irony is that the one for whom you had waited so long was born by natural occurrence, the very thing on which you had given up.@
 ` After the Crimson Moon was gone, the True Ancestors, whom the Crimson Moon had despised as failures, made the perfect vessel that the Crimson Moon never could.@
 ` That is Arcueid Brunestud.@
 ` Although, since she too keeps herself in bonds, it seems that she has not advanced to the stage of receiving you."\
@@ -37513,7 +37513,7 @@ ld c,":a;image\tachi\hime_t02.jpg",%type_crossfade_mid
 
 
 `"Naturally.@ Within every True Ancestor there is set a place for receiving the Crimson Moon.@ That is the law that you yourself laid down, after all.@
-` But it is never more than one aspect, the aspect of being the Crimson Moon.@ Every True Ancestor is a part divided from the Crimson Moon, and at the same time an entirely separate being.@ Therefore the princess who is speaking with me now is only the shadow of Arcueid Brunestud.@
+` But it is never more than one aspect, the aspect of being the Crimson Moon.@ Every True Ancestor is another self of the Crimson Moon, and at the same time an entirely separate being.@ Therefore the princess who is speaking with me now is only the shadow of Arcueid Brunestud.@
 `—It has not yet been settled that you are the Crimson Moon.@
 ` So long as Arcueid Brunestud is called Arcueid Brunestud, you will never be the Crimson Moon."\
 
@@ -37579,7 +37579,7 @@ play "*2"
 
 `"Hey."@
 ld c,":a;image\tachi\hime_t03.jpg",%type_crossfade_mid
-`"You, is it.@ You never learn, to show yourself here again.@ And you have even brought such a one as him along with you."@
+`"You, is it.@ You never learn; you dare to show yourself here again.@ And to bring such a one as him along with you, besides."@
 `"If I'm bothering you, I'm sorry.@ But without him, I've got no point of contact with this place."@
 `"That is so.@ You are not, in truth, one who has any part in this castle.@ Then you had best begone.@ You have no business with this self in any case, have you?"@
 `"—No, that's not really true.@ It felt like we left something unsaid last time.@ So I'll have you know, I worked pretty hard to get to see the rest."\
@@ -37592,7 +37592,7 @@ ld c,":a;image\tachi\hime_t02.jpg",%type_crossfade_mid
 !w2000
 ld c,":a;image\tachi\hime_t01.jpg",%type_crossfade_mid
 `"As I might expect of one who is fused with that man.@ How very skillfully they twitter, these things called human beings."@
-`"|Twitter?@ Listen, you.@ Why do you have to act so high and mighty?@ I'm not flattering you, and I'm not lying to you either.@ I just came to see you, and to wipe that prim look off your face."\
+`"|Twitter?@ Listen, you.@ Why do you have to act so high and mighty?@ I'm not flattering you, and I'm not lying to you either.@ I just came to see you, and to do something about that prim look on your face."\
 
 
 `"Hm.@ I daresay that is so.@ Were you a human as glib as that, that one would have slain you.@ This self had known as much; and yet, to think that she passes her days with a creature as insolent as this."@
@@ -37615,12 +37615,12 @@ ld c,":a;image\tachi\hime_t04.jpg",%type_crossfade_mid
 `"What?@ Did I say something weird?"@
 `"Yes.@ You did.@ You astonish me."@
 `"|?"@
-`"Is it not so?@ If this self is an 'I,' does that not go ill for you?@ What you seek is that one, bound in her chains.@ It is not I, who am here like this."@
+`"Is it not so?@ If this self is an 'I,' is that not to your disadvantage?@ What you seek is that one, bound in her chains.@ It is not I, who am here like this."@
 `"Oh| Well, yeah, the Arcueid I know isn't you."@
-`"Just so.@ Then why do you speak words that would accept me?@ Do they not contradict your purpose?"\
+`"Just so.@ Then why do you speak as though you would accept me?@ Does that not contradict your purpose?"\
 
 
-`"They do?@ This is a contradiction?"@
+`"It does?@ This is a contradiction?"@
 ld c,":a;image\tachi\hime_t03.jpg",%type_crossfade_mid
 `"—Of course it is.@ You are what keeps that one tethered.@ If you, the only ally she has, acknowledge me, who am her enemy, then it stands to reason that the Crimson Moon draws nearer.@
 `  You are all but handing her over to me yourself, do you understand?"@
@@ -37686,7 +37686,7 @@ bg "image\bg\cmo_10.jpg",%type_rcartain_mid
 ` They who dwelt in the castle, and the Dead Apostles who served them, stifled their presence and stifled their feelings, as though to do so were a virtue.@
 br
 ` In that stillness, something changed.@
-` The soundlessness deepened into a soundlessness deeper still.@
+` The silence deepened into a deeper silence still.@
 `—The mistress of the castle had returned.@
 ` It was not the hush that celebrates the homecoming of a king.@ It was the hush that dreads the homecoming of a heretic.\
 
@@ -37717,7 +37717,7 @@ bg "image\bg\ima_30a.jpg",%type_crossfade_slw
 ` A sight burned forever into the retina.@
 ` A figure beneath the moon, never to be forgotten.@
 ` The demon that made me pure no longer.@
-` In the garden of a white moon, witlessly, only—\
+` In the garden of a white moon, like one struck witless, only—\
 
 ; アルクェイド : 通常 : アルク横顔。彼女を街角で初めて見かける<クロスフェード(遅)>
 bg "image\event\yume_e01.jpg",%type_crossfade_slw
@@ -37742,12 +37742,12 @@ br
 ` I armed myself with hatred, and with nothing else.\
 
 
-` Of anything like regret, there is none.@
+` I feel no regret whatsoever.@
 ` #FF6666I#FFFFFF sought it, and staked the whole of my existence on resisting it.@
 ` There can have been no error in that, and #FF6666I#FFFFFF gained the thing that I desired.@
 br
 ` As the price of it, here, #FF6666I#FFFFFF defile her.@
-` And there, #6666FFI#FFFFFF may heal her, defiled as she is.@
+` And there, #6666FFI#FFFFFF am free to heal her, defiled as she is.@
 br
 ` #FF6666I#FFFFFF shall surely meet her.@
 ` #6666FFI#FFFFFF will surely meet her.@
