@@ -1,5 +1,6 @@
 // The interface's words in Japanese, Portuguese and Spanish, for when the story runs from the
-// Japanese script or from the Portuguese or Spanish patch's.
+// Japanese script or from the Portuguese or Spanish patch's. (Chinese and Italian have files of
+// their own: i18n-chs.js, i18n-it.js.)
 //
 // The interface is written in English; t() gives the story's language for a string it knows and
 // hands anything else back as it is. Words the game has of its own are the game's: its menu
@@ -11,9 +12,10 @@
 // added) is translated.
 
 import { CHS, CHS_RULES } from './i18n-chs.js';
+import { IT, IT_RULES } from './i18n-it.js';
 
 let lang = 'en';
-export function setLang(l) { lang = ['ja', 'pt', 'es', 'chs', 'ru'].includes(l) ? l : 'en'; }
+export function setLang(l) { lang = ['ja', 'pt', 'es', 'it', 'chs', 'ru'].includes(l) ? l : 'en'; }
 export function uiLang() { return lang; }
 
 const JA = {
@@ -348,6 +350,8 @@ const JA = {
   'Switch the story to English?': '物語を英語に切り替えますか？',
   'Switch the story to Portuguese?': '物語をポルトガル語に切り替えますか？',
   'Switch the story to Spanish?': '物語をスペイン語に切り替えますか？',
+  'Switch the story to Italian?': '物語をイタリア語に切り替えますか？',
+  'Switch the story to Simplified Chinese?': '物語を簡体字中国語に切り替えますか？',
   'Switch the story to Russian?': '物語をロシア語に切り替えますか？',
   'The game starts again from the opening page. What you have read, the gallery and the flowchart carry over; saved games are kept separately for each language, so the day in progress is not carried across.':
     'ゲームは最初のページから始まります。読んだ所、ギャラリー、フローチャートは引き継がれます。セーブは言語ごとに別なので、進行中の一日は引き継がれません。',
@@ -393,7 +397,7 @@ const JA = {
   'Off until you turn it on; it marks the choice to take.': 'オンにするまでは働きません。選ぶ選択肢に印を付けます。',
   'Everything read this session, as one scroll.': '今回読んだすべてを、一続きで。',
   'The picture fills a wide screen, with nothing bare at its sides.': '横長の画面いっぱいに表示され、左右の余白がなくなります。',
-  'The story in English, Japanese, Portuguese, Spanish, Simplified Chinese or Russian.': '物語は英語・日本語・ポルトガル語・スペイン語・簡体字中国語・ロシア語で読めます。',
+  'The story in English, Japanese, Portuguese, Spanish, Italian, Simplified Chinese or Russian.': '物語は英語・日本語・ポルトガル語・スペイン語・イタリア語・簡体字中国語・ロシア語で読めます。',
   'The standing pictures and event CGs, enlarged four times so they stay sharp on a large screen.': '立ち絵とイベントCGを四倍に拡大し、大きな画面でもくっきり表示します。',
   'Every key can be changed, in Settings under Controls.': 'すべてのキーは、設定の「操作」で変更できます。',
   'Played with the phone on its side, across the whole screen.': 'スマートフォンは横向きにして、画面いっぱいで遊びます。',
@@ -772,6 +776,8 @@ const PT = {
   'Switch the story to English?': 'Mudar a história para inglês?',
   'Switch the story to Portuguese?': 'Mudar a história para português?',
   'Switch the story to Spanish?': 'Mudar a história para espanhol?',
+  'Switch the story to Italian?': 'Mudar a história para italiano?',
+  'Switch the story to Simplified Chinese?': 'Mudar a história para chinês simplificado?',
   'Switch the story to Russian?': 'Mudar a história para russo?',
   'The game starts again from the opening page. What you have read, the gallery and the flowchart carry over; saved games are kept separately for each language, so the day in progress is not carried across.':
     'O jogo recomeça da página inicial. O que você leu, a galeria e o fluxograma são mantidos; os jogos salvos ficam separados para cada idioma, então o dia em andamento não é levado junto.',
@@ -816,7 +822,7 @@ const PT = {
   'Off until you turn it on; it marks the choice to take.': 'Desligado até você ligá-lo; marca a escolha a fazer.',
   'Everything read this session, as one scroll.': 'Tudo o que foi lido nesta sessão, em uma só rolagem.',
   'The picture fills a wide screen, with nothing bare at its sides.': 'A imagem preenche uma tela larga, sem nada vazio nas laterais.',
-  'The story in English, Japanese, Portuguese, Spanish, Simplified Chinese or Russian.': 'A história em inglês, japonês, português, espanhol, chinês simplificado ou russo.',
+  'The story in English, Japanese, Portuguese, Spanish, Italian, Simplified Chinese or Russian.': 'A história em inglês, japonês, português, espanhol, italiano, chinês simplificado ou russo.',
   'The standing pictures and event CGs, enlarged four times so they stay sharp on a large screen.': 'Os sprites e as CGs dos eventos, ampliados quatro vezes para continuarem nítidos numa tela grande.',
   'Every key can be changed, in Settings under Controls.': 'Todas as teclas podem ser mudadas, nas Configurações, em Controles.',
   'Played with the phone on its side, across the whole screen.': 'Joga-se com o celular deitado, na tela inteira.',
@@ -1201,6 +1207,8 @@ const ES = {
   'Switch the story to English?': '¿Cambiar la historia al inglés?',
   'Switch the story to Portuguese?': '¿Cambiar la historia al portugués?',
   'Switch the story to Spanish?': '¿Cambiar la historia al español?',
+  'Switch the story to Italian?': '¿Cambiar la historia al italiano?',
+  'Switch the story to Simplified Chinese?': '¿Cambiar la historia al chino simplificado?',
   'Switch the story to Russian?': '¿Cambiar la historia al ruso?',
   'The game starts again from the opening page. What you have read, the gallery and the flowchart carry over; saved games are kept separately for each language, so the day in progress is not carried across.':
     'El juego vuelve a empezar desde la página inicial. Lo que has leído, la galería y el diagrama se conservan; las partidas guardadas van por separado para cada idioma, así que el día en curso no se traslada.',
@@ -1245,7 +1253,7 @@ const ES = {
   'Off until you turn it on; it marks the choice to take.': 'Desactivada hasta que la actives; marca la decisión a tomar.',
   'Everything read this session, as one scroll.': 'Todo lo leído en esta sesión, en un solo desplazamiento.',
   'The picture fills a wide screen, with nothing bare at its sides.': 'La imagen llena una pantalla ancha, sin nada vacío a los lados.',
-  'The story in English, Japanese, Portuguese, Spanish, Simplified Chinese or Russian.': 'La historia en inglés, japonés, portugués, español, chino simplificado o ruso.',
+  'The story in English, Japanese, Portuguese, Spanish, Italian, Simplified Chinese or Russian.': 'La historia en inglés, japonés, portugués, español, italiano, chino simplificado o ruso.',
   'The standing pictures and event CGs, enlarged four times so they stay sharp on a large screen.': 'Los sprites y las CG de los eventos, ampliados cuatro veces para que se vean nítidos en una pantalla grande.',
   'Every key can be changed, in Settings under Controls.': 'Todas las teclas se pueden cambiar, en Configuración, en Controles.',
   'Played with the phone on its side, across the whole screen.': 'Se juega con el móvil en horizontal, a pantalla completa.',
@@ -1797,6 +1805,7 @@ const RU = {
   'Switch the story to Portuguese?': 'Переключить историю на португальский?',
   'Switch the story to Spanish?': 'Переключить историю на испанский?',
   'Switch the story to Simplified Chinese?': 'Переключить историю на упрощённый китайский?',
+  'Switch the story to Italian?': 'Переключить историю на итальянский?',
   'Switch the story to Russian?': 'Переключить историю на русский?',
   'The game starts again from the opening page. What you have read, the gallery and the flowchart carry over; saved games are kept separately for each language, so the day in progress is not carried across.':
     'Игра начнётся заново с начальной страницы. Прочитанное, галерея и блок-схема сохранятся; сохранения хранятся отдельно для каждого языка, поэтому текущий день не переносится.',
@@ -1842,7 +1851,7 @@ const RU = {
   'Off until you turn it on; it marks the choice to take.': 'Выключен, пока вы его не включите; отмечает нужный выбор.',
   'Everything read this session, as one scroll.': 'Всё прочитанное за сеанс одной лентой.',
   'The picture fills a wide screen, with nothing bare at its sides.': 'Картинка заполняет широкий экран без пустых полос по бокам.',
-  'The story in English, Japanese, Portuguese, Spanish, Simplified Chinese or Russian.': 'История на английском, японском, португальском, испанском, упрощённом китайском или русском.',
+  'The story in English, Japanese, Portuguese, Spanish, Italian, Simplified Chinese or Russian.': 'История на английском, японском, португальском, испанском, итальянском, упрощённом китайском или русском.',
   'The standing pictures and event CGs, enlarged four times so they stay sharp on a large screen.': 'Спрайты и иллюстрации событий, увеличенные в четыре раза, чтобы оставаться чёткими на большом экране.',
   'Every key can be changed, in Settings under Controls.': 'Любую клавишу можно поменять: Настройки, раздел «Управление».',
   'Played with the phone on its side, across the whole screen.': 'Телефон держат горизонтально, игра идёт на весь экран.',
@@ -1954,7 +1963,7 @@ const RU_RULES = [
   [/^Any of (\d+) choices$/, (m) => 'Любой из ' + m[1] + ' выборов'],
 ];
 
-const TABLES = { ja: [JA, RULES], pt: [PT, PT_RULES], es: [ES, ES_RULES], chs: [CHS, CHS_RULES], ru: [RU, RU_RULES] };
+const TABLES = { ja: [JA, RULES], pt: [PT, PT_RULES], es: [ES, ES_RULES], it: [IT, IT_RULES], chs: [CHS, CHS_RULES], ru: [RU, RU_RULES] };
 
 export function t(s) {
   const table = TABLES[lang];
@@ -1973,7 +1982,7 @@ export function when(time) {
   const d = new Date(time);
   const pad = (n) => String(n).padStart(2, '0');
   if (lang === 'ja' || lang === 'chs') return d.getMonth() + 1 + '月' + d.getDate() + '日  ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
-  if (lang === 'pt' || lang === 'es') return pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '  ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+  if (lang === 'pt' || lang === 'es' || lang === 'it') return pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '  ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
   if (lang === 'ru') return pad(d.getDate()) + '.' + pad(d.getMonth() + 1) + '  ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
   return null;
 }

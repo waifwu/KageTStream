@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { titleSky } from '../js/title-sky.js';
 
-for (const suffix of ['', '-ja', '-pt', '-es', '-chs', '-ru']) {
+for (const suffix of ['', '-ja', '-pt', '-es', '-it', '-chs', '-ru']) {
   const script = readFileSync(new URL('../data/script' + suffix + '.txt', import.meta.url), 'utf8');
   const numalias = new Map();
   for (const m of script.matchAll(/^numalias\s+(\w+)\s*,\s*(\d+)/gmi)) numalias.set(m[1].toLowerCase(), +m[2]);
@@ -26,4 +26,4 @@ for (const suffix of ['', '-ja', '-pt', '-es', '-chs', '-ru']) {
   for (let i = 1; i <= 10; i++) set('fin_yume' + String(i).padStart(2, '0'));
   check('dawn', 1023);
 }
-console.log('All five title skies and dream stars passed in six scripts.');
+console.log('All five title skies and dream stars passed in seven scripts.');

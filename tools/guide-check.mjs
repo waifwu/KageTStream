@@ -1,10 +1,10 @@
 // Plays the whole walkthrough through the real script, headlessly, and reports
 // every day on which a step of the guide did not match a choice the game offered.
 //
-//   node tools/guide-check.mjs [normal|true] [ja|pt|es|chs] [-v] [--seed=1] [--max-steps=60000000]
+//   node tools/guide-check.mjs [normal|true] [ja|pt|es|it|chs|ru] [-v] [--seed=1] [--max-steps=60000000]
 //
-// With "ja" it plays the Japanese script (data/script-ja.txt), with "pt" or "es" the Portuguese or
-// Spanish one (data/script-pt.txt, -es.txt), reading each choice through its English counterpart
+// With "ja" it plays the Japanese script (data/script-ja.txt), with "pt", "es" or "it" the
+// Portuguese, Spanish or Italian one (data/script-pt.txt, -es.txt, -it.txt) and so on, reading each choice through its English counterpart
 // as the player does.
 //
 // It starts from an empty save, as the walkthrough assumes, presses the menus
@@ -19,7 +19,7 @@ import { Guide, choiceTranslator } from '../js/guide.js';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const data = path.join(here, '..', 'data');
 const english = fs.readFileSync(path.join(data, 'script.txt'), 'utf8');
-const other = ['ja', 'pt', 'es', 'chs', 'ru'].find((l) => process.argv.includes(l));
+const other = ['ja', 'pt', 'es', 'it', 'chs', 'ru'].find((l) => process.argv.includes(l));
 const script = other ? fs.readFileSync(path.join(data, 'script-' + other + '.txt'), 'utf8') : english;
 const told = other ? choiceTranslator(script, english) : null;
 const ending = process.argv.includes('true') ? 'true' : 'normal';

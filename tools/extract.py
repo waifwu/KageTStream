@@ -5,6 +5,7 @@
     python3 tools/extract.py --ja "<Japanese nscript.dat, its folder, or the disc image (.bin/.cue/.iso)>"
     python3 tools/extract.py --pt "<the Portuguese patch's game folder>"
     python3 tools/extract.py --es "<the Spanish patch's folder>"
+    python3 tools/extract.py --it "<the Italian patch's folder>"
     python3 tools/extract.py --chs "<the Chinese game folder, or extracted/ holding nscript.txt and arc0/arc1>"
     python3 tools/extract.py --ru "<the Ren'Py release with Russian: its .zip, .app or game folder>" \
                              --ru-english "<the copy's nscriptoriginal.dat, the old English script>"
@@ -22,6 +23,7 @@ What it does
   * --pt <folder> -> data/script-pt.txt, and data/pt/arc/... for the pictures and sounds of its
                      archives that differ from the ones in data/arc/ or are not there at all
   * --es <folder> -> data/script-es.txt and data/es/arc/..., the same way
+  * --it <folder> -> data/script-it.txt and data/it/arc/..., the same way
   * --chs <source> -> data/script-chs.txt (GBK or UTF-8) and data/chs/arc/...;
                      numbered bgm/02.mp3 through bgm/18.mp3 reuse the shared CD tracks
   * --ru <release>  -> data/script-ru.txt: this port's script with the Russian of a Ren'Py release
@@ -327,6 +329,57 @@ ES_REPAIRS = [
 ]
 
 
+# The Italian script types its accented letters as signs that the patch's own font draws as them
+# ("perch{", "cos+"; capitals as fullwidth signs), and most of those signs are also the script's own.
+# So they are read back only where the text is: between back-ticks, and in the strings shown as text
+# (the daily messages, $msgline0 and on, and the names in the gallery, $4001 and on).
+IT_LETTERS = str.maketrans({'[': 'è', ']': 'à', '{': 'é', '}': 'ù', '~': 'ò', '+': 'ì', '<': 'È', '>': 'É',
+                            '&': 'Ù', '¶': 'À', '￠': 'Ì', '￢': 'Ò'})
+IT_STRING = re.compile(r'(mov\s+\$(msgline\d+|4\d\d\d)\s*,\s*")([^"\n]*)')
+# signs that are themselves, in the lines the patch leaves in English: post numbers, "[v1]", "~nya"
+IT_KEPT = re.compile(r'>>\d+|\[(?:v\d|H|Awakening)\]|(?<=official)~(?=nya)')
+# Four slips, put right without moving a line:
+#  * In two daily messages a word falls across the end of the line, where the other messages fill the
+#    line with blanks so that the word starts the next one (engine.js, variableText).
+#  * A typing error in the first question the game asks.
+#  * A line left in English and without its back-tick ("Then|@"; ―――――さて。 in Japanese).
+IT_REPAIRS = [
+    ('nostro^compleanno.^Sono"', 'nostro^compleanno.^^^Sono"'),
+    ('il^suo^padrone^e^^ne^ha', 'il^suo^padrone^e^^^ne^ha'),
+    ('Sì, è voglio saltare', 'Sì, e voglio saltare'),
+    ('\nThen|@\n', '\n` Allora|@\n'),
+]
+
+
+def italian_text(raw):
+    def letters(text):
+        out, at = [], 0
+        for m in IT_KEPT.finditer(text):
+            out += [text[at:m.start()].translate(IT_LETTERS), m.group()]
+            at = m.end()
+        return ''.join(out) + text[at:].translate(IT_LETTERS)
+
+    def string(m):
+        text = m.group(3)
+        if m.group(2).startswith('msgline'):
+            text = text.replace('$', 'ò').replace('#', 'ò')       # typed so in five of the messages
+        elif ' & ' in text.replace('^', ' '):
+            return m.group()                                        # two artists' names
+        return m.group(1) + letters(text)
+
+    lines = raw.decode('cp932', 'replace').replace('\r\n', '\n').replace('\r', '\n').split('\n')
+    for i, line in enumerate(lines):
+        if line.lstrip().startswith(';'):
+            continue
+        if IT_STRING.search(line):
+            lines[i] = IT_STRING.sub(string, line)
+        elif '`' in line:
+            parts = line.split('`')
+            parts[1::2] = map(letters, parts[1::2])
+            lines[i] = '`'.join(parts)
+    return repaired('\n'.join(lines), IT_REPAIRS)
+
+
 def repaired(text, repairs):
     text = text.replace('\r\n', '\n').replace('\r', '\n')
     for old, new in repairs:
@@ -338,7 +391,7 @@ def repaired(text, repairs):
     return text
 
 
-PATCHES = {'pt': ('portuguese', portuguese_text), 'es': ('spanish', spanish_text)}
+PATCHES = {'pt': ('portuguese', portuguese_text), 'es': ('spanish', spanish_text), 'it': ('italian', italian_text)}
 
 
 def add_chinese(src, out):
@@ -525,7 +578,7 @@ def add_russian(src, english, out):
 def main():
     args = sys.argv[1:]
     extra = {}
-    for flag in ('--ja', '--pt', '--es', '--chs', '--ru', '--ru-english'):
+    for flag in ('--ja', '--pt', '--es', '--it', '--chs', '--ru', '--ru-english'):
         if flag in args:
             k = args.index(flag)
             if k + 1 >= len(args):

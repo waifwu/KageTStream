@@ -137,12 +137,15 @@ a.hm-link { text-decoration: none; }      /* the rule under it is the border: no
 :root:lang(ja) .cg.locked::after { content: "未見"; }
 :root:lang(ja) .cf-sec, :root:lang(ja) .hm-plate, :root:lang(ja) .hm-press, :root:lang(ja) #quickbar .plate,
 :root:lang(ja) .hm-choice .k, :root:lang(ja) .hm-facts div, :root:lang(ja) .hm-brand, :root:lang(ja) .gd-sub, :root:lang(ja) .fc-sub { letter-spacing: .12em; text-indent: 0; }
-/* Portuguese, Spanish and Russian: the same words, and the opening page's plates set closer so their longer
+/* Portuguese, Spanish, Italian and Russian: the same words, and the opening page's plates set closer so their longer
    names ("Dados salvos", "Acerca de", "Сохранения") still end before the brand at the left */
 :root:lang(pt) .slot.empty .thumb::after { content: "Vazio"; }
 :root:lang(pt) .cg.locked::after { content: "Ainda não vista"; }
 :root:lang(es) .slot.empty .thumb::after { content: "Vacío"; }
 :root:lang(es) .cg.locked::after { content: "Aún no vista"; }
+:root:lang(it) .slot.empty .thumb::after { content: "Vuoto"; }
+:root:lang(it) .cg.locked::after { content: "Non ancora vista"; }
+:root:lang(es) .slot .no, :root:lang(it) .slot .no { letter-spacing: .1em; }      /* "Memoria 01", clear of the date beside it */
 :root:lang(ru) .slot.empty .thumb::after { content: "Пусто"; }
 :root:lang(ru) .cg.locked::after { content: "Ещё не открыто"; }
 :root:lang(zh) { --serif: "Songti SC", SimSun, "Noto Serif CJK SC", "Noto Serif SC", serif; }
@@ -153,18 +156,19 @@ a.hm-link { text-decoration: none; }      /* the rule under it is the border: no
 :root:lang(zh) #quickbar .plate, :root:lang(zh) .hm-choice .k, :root:lang(zh) .hm-facts div,
 :root:lang(zh) .hm-brand, :root:lang(zh) .gd-sub, :root:lang(zh) .fc-sub { letter-spacing: .08em; text-indent: 0; }
 :root:lang(zh) .hm-files .k { letter-spacing: .08em; }
-/* Six languages share the settings column. */
+/* Seven languages share the settings column. */
 .config .cols .cf-opts.languages { gap: 18px; }
-:root:lang(pt) .hm-strip.tight .hm-plate, :root:lang(es) .hm-strip.tight .hm-plate, :root:lang(ru) .hm-strip.tight .hm-plate { padding: 0 14px; letter-spacing: .16em; text-indent: .16em; }
+:root:lang(pt) .hm-strip.tight .hm-plate, :root:lang(es) .hm-strip.tight .hm-plate, :root:lang(it) .hm-strip.tight .hm-plate, :root:lang(ru) .hm-strip.tight .hm-plate { padding: 0 14px; letter-spacing: .16em; text-indent: .16em; }
 /* the quick bar's plates are as wide as their (longer) words, set closer: "Configuración" */
-:root:lang(pt) #quickbar .plate, :root:lang(es) #quickbar .plate, :root:lang(ru) #quickbar .plate { width: auto; padding: 0 10px 12px; letter-spacing: .14em; text-indent: .14em; }
-:root:lang(pt) #quickbar, :root:lang(es) #quickbar, :root:lang(ru) #quickbar { padding-right: 64px; }      /* clear of the moon at the corner */
+:root:lang(pt) #quickbar .plate, :root:lang(es) #quickbar .plate, :root:lang(it) #quickbar .plate, :root:lang(ru) #quickbar .plate { width: auto; padding: 0 10px 12px; letter-spacing: .14em; text-indent: .14em; }
+:root:lang(pt) #quickbar, :root:lang(es) #quickbar, :root:lang(it) #quickbar, :root:lang(ru) #quickbar { padding-right: 64px; }      /* clear of the moon at the corner */
 /* the Play page's switches: the name over its choices, joined in one frame, the one taken filled in ink */
 .hm-choice { margin: 26px 0 0; }
 .hm-choice + .hm-choice { margin-top: 22px; }
 .hm-choice .k { display: block; margin: 0 0 10px 2px; font-size: 18px; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-soft); }
 .hm-seg { display: inline-flex; flex-wrap: wrap; border: 1.5px solid rgba(92, 102, 140, .34); border-radius: 6px; background: rgba(255, 255, 255, .3); overflow: hidden; }
 .hm-seg button { padding: 7px 20px 8px; font-size: 23px; line-height: 32px; color: var(--ink-soft); border-left: 1px solid rgba(92, 102, 140, .22); transition: background-color .12s, color .12s; }
+.hm-choice.languages .hm-seg button { padding-left: 14px; padding-right: 14px; }      /* seven of them on one line */
 .hm-seg button:first-child { border-left: 0; }
 .hm-seg button:hover { color: var(--ink); background: rgba(255, 255, 255, .6); }
 .hm-seg button.on { color: var(--paper); background: var(--ink); cursor: default; }
@@ -810,7 +814,7 @@ input[type="range"]::-moz-range-thumb { width: 17px; height: 17px; border: 0; bo
 .upright .hm-choice.aspect button + button::before { width: 35px; }
 .upright .hm-press { padding: 14px 10px; font-size: 32px; letter-spacing: .3em; text-indent: .3em; white-space: nowrap; }
 /* the longer words ("pressione qualquer botão", "нажмите любую кнопку") on one line in the page's 614 */
-:root.upright:lang(pt) .hm-press, :root.upright:lang(es) .hm-press, :root.upright:lang(ru) .hm-press { font-size: 27px; letter-spacing: .14em; text-indent: .14em; }
+:root.upright:lang(pt) .hm-press, :root.upright:lang(es) .hm-press, :root.upright:lang(it) .hm-press, :root.upright:lang(ru) .hm-press { font-size: 27px; letter-spacing: .14em; text-indent: .14em; }
 .upright .hm-play .hm-start { margin: 36px -44px -36px; padding: 30px 44px 36px; }
 .hm-back { display: none; }
 .upright #home.tabbed > .hm-back { display: block; bottom: calc(40px + env(safe-area-inset-bottom, 0px) * var(--px, 1)); font-size: 36px; color: var(--cream); }

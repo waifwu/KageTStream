@@ -81,6 +81,26 @@ is also put right in a few places that are wrong in the Windows build too:
 No line of the script moves. Three of the English patch's translator cards
 that the Spanish credits still name are in neither archive, and are skipped.
 
+The Italian translation (Riffour's patch, version 1.50: the folder holding its
+`nscript.dat` and `arc1.nsa`) is added the same way:
+
+```bash
+python3 tools/extract.py --it "/path/to/Kagetsu-Tohya_Patch_Win_IT"
+```
+
+It writes `data/script-it.txt` and `data/it/arc/` (125 files, about 13 MB). Its
+letters with accents are typed as signs that its own `default.ttf` draws as the
+letters: `[` for è, `]` à, `{` é, `}` ù, `~` ò, `+` ì, `<` È, `>` É, `&` Ù and
+the fullwidth `¶` À, `￠` Ì, `￢` Ò. Most of those signs are the script's own
+too, so they are read back only where text is shown: between back-ticks, and in
+the strings of the daily messages and the gallery's names. In the staff room's
+extras, which the patch leaves in English, "[v1]", ">>2652633" and "official~nya"
+stay as they are. Four slips are put right (`IT_REPAIRS`): two daily messages
+with a word cut by the end of the line, a typing error in the first question the
+game asks, and a line left as "Then" without its back-tick. No line of the script
+moves. `node tools/italian-check.mjs` checks the letters, the daily messages and
+the interface's words.
+
 The Russian translation comes from a different kind of release: the Ren'Py
 version of the game (`KagetsuTohya-1.0`, for Windows, macOS or Linux), which
 keeps its Russian as translations of its English lines (`game/tl/russian/`).
@@ -390,7 +410,8 @@ the story.
   drawn in amber. `node tools/guide-check.mjs [normal|true]` plays the whole
   walkthrough through the real script and reports any step that does not match
   a choice the game offers (none, for either ending). Add `ja`, `pt`, `es`,
-  `chs` or `ru` to play the Japanese, Portuguese, Spanish, Chinese or Russian script the same way.
+  `it`, `chs` or `ru` to play the Japanese, Portuguese, Spanish, Italian, Chinese or Russian script
+  the same way.
 * **Settings** — one page for everything: story font (a serif, the default; the
   game's own; or a sans), text speed, auto pace, the guide's marks, the game's own four
   switches (instant effects, skip parts already read, daily message, skip
@@ -437,8 +458,8 @@ the story.
   the resolution the picture is drawn at, so they stay as sharp as the text.
 * **Language** (the opening page's Play tab, and Settings; shown when the data
   holds another language's script) — English, 日本語, Português, Español,
-  简体中文 or Русский on the opening page, EN, JA, PT-BR, ES, 简中 or RU in Settings
-  (six full names do not fit its column), each offered when its script is in `data/`. On a first
+  Italiano, 简体中文 or Русский on the opening page, EN, JA, PT-BR, ES, IT, 简中 or RU in Settings
+  (seven full names do not fit its column), each offered when its script is in `data/`. On a first
   visit the story and the interface are in the language the device or browser
   is set to: the first of the browser's languages (`navigator.languages`) that
   the story has, any Portuguese as the Brazilian translation and Chinese as the
@@ -481,6 +502,15 @@ the story.
   Crepúsculo de la Luna Herbal, Un Cuento de Hadas de la Princesa, set on two
   lines as on its picture), "un día", "Regresar" and "Ayuda"; only "op" and "ep"
   stay. Its scenes carry their own names too (Esta escena es "Mansión - …").
+  Italian is Riffour's patch (see Run it, `--it`), a translation of the English
+  one as well, with its own pictures and daily messages. The interface is in
+  Italian (`js/i18n-it.js`), in the patch's words where it has them: Inizia
+  Partita, Carica Partita, Opzioni, Galleria Immagini, Impostazioni, the story's
+  name (Luna di Steli d'Erba al Tramonto, Principessa delle Fiabe), the dreams and
+  the special story as its pictures name them, "prologo", "un giorno", "epilogo",
+  "indietro" and "aiuto"; a save slot is a "Memoria". Its scenes carry their own
+  names, which its script gives on the line above the question whether to skip
+  them ("Scuola - Mattino: …").
   Simplified Chinese is the patch by KID制作组 (无限梦之吻, Kiss the Infinite
   Dream), 歌月十夜汉化版 beta Ver.0.8.4 (`tools/extract.py --chs`). Its credits
   name: planning and script, Dhty, Natdon and 骤风; translation, 9栋424, 骡子,
@@ -498,7 +528,7 @@ the story.
   have to agree with them ("Прочитано сцен: 3 из 229"). The release gives its
   scenes no names, so the flowchart keeps the English ones.
   The opening page's plates and the quick bar are set a little closer in
-  Portuguese, Spanish and Russian, so their longer words fit.
+  Portuguese, Spanish, Italian and Russian, so their longer words fit.
 * **Unlock everything** (Settings; off by default) — asks
   first, then opens every scene on the flowchart (each can be read on its own),
   every picture and track in the Gallery, every story on the Start game
@@ -599,11 +629,12 @@ js/keys.js              which key does what: the keys it comes with, and the rea
 js/storage.js           saves and persistent ("global") variables
 js/main.js              boot, and the opening page's words
 js/i18n.js              the interface's words in Japanese, Portuguese, Spanish and Russian
+js/i18n-it.js, js/i18n-chs.js   the same in Italian and Chinese
 desktop/main.js         the desktop program: the window, and the files served to it
 desktop/tools/make-icon.js  draws the program's icons and the site's favicon.ico
 android/build_apk.sh    builds the Android app: the site's files inside one APK
 android/src/            the Android app: the WebView, and the files served to it
-tools/extract.py        unpacks a game folder into data/; --ja / --pt / --es / --chs / --ru add another language
+tools/extract.py        unpacks a game folder into data/; --ja / --pt / --es / --it / --chs / --ru add another language
 tools/russian.py        the Russian script and pictures, from the Ren'Py release (extract.py --ru)
 tools/renpy_read.py     reads a Ren'Py release's scripts, translations and archive without running them
 tools/dryrun.mjs        headless test: runs the interpreter over the whole script
@@ -611,9 +642,10 @@ tools/flowchart-check.mjs   checks the choice branches and day history
 tools/title-preview.html   compare title skies at 4:3 and 16:9 without loading saves
 tools/flowchart-preview.html   standalone preview with three simulated days and no save access
 tools/guide-check.mjs   headless test: plays the walkthrough through the real script
+tools/italian-check.mjs the Italian script's letters and daily messages, and the interface's words
 tools/serve.py          the local server for playing: http.server, telling the browser not to keep stale copies
 tools/hd.py             converts enlarged PNGs of the sprites and CGs into data/hd/ (Settings > HD pictures)
-data/                   extracted game data (generated); data/pt/, data/es/, data/chs/, data/ru/ the translations' own pictures and sounds;
+data/                   extracted game data (generated); data/pt/, data/es/, data/it/, data/chs/, data/ru/ the translations' own pictures and sounds;
                         data/hd/ the HD pictures and their list
 ```
 
@@ -628,13 +660,14 @@ script: `node tools/dryrun.mjs 30 400000 1 data/script-ja.txt` (or `data/script-
   cross-fade; this script never uses them.
 * Five lines of prose in the translation lost their leading back-tick. The
   Windows engine silently drops them; here they are shown as text.
-* The Japanese, Portuguese and Spanish daily messages are string variables
+* The Japanese, Portuguese, Spanish and Italian daily messages are string variables
   shown as lines of text (`$msgline0`). Their text is read as the script's own
-  text is: "@" and "\" wait for a click, "_" is not drawn. The Portuguese ones
+  text is: "@" and "\" wait for a click, "_" is not drawn. The Portuguese and Italian ones
   are laid out for the Windows engine's grid of half-width cells, with "^" for
   each blank and a run of blanks to fill a line where the next word should start
-  a new one. Here they wrap at their words: such a run becomes a new line, and
-  any other blank a space (`variableText` in `js/engine.js`). The Spanish script
+  a new one. Here they wrap at their words: such a run becomes a new line, so
+  does the end of a word that fills its line to the last cell, and any other
+  blank a space (`variableText` in `js/engine.js`). The Spanish script
   asks for ONScripter-EN's English mode (`english`) and writes plain spaces, so
   its messages are typed as one-byte text, which keeps them. Where a line
   wraps, spaces at the start of the next one are not drawn (`js/text.js`).

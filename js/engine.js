@@ -47,27 +47,31 @@ function decodeRead(obj) {
   return map;
 }
 
-// A string variable shown as a line of text (the daily messages: "$msgline0"). The Portuguese patch
-// writes its Latin text there with "^" for each blank, laid on the window's grid of half-width
+// A string variable shown as a line of text (the daily messages: "$msgline0"). The Portuguese and Italian
+// patches write their Latin text there with "^" for each blank, laid on the window's grid of half-width
 // cells (`cells` to a line) with no wrapping at words: to start a new line it fills the rest of the
 // one it is on with blanks. Here that text is typed as one-byte text, which wraps at its words, so
-// a run of blanks that ends where its line ends becomes a new line ("\n", typeText), a run at the
-// end is dropped, and any other blank or run of blanks is one space. Text without "^" is as it was,
-// typed as one-byte text when the script is in English mode (`oneByte`), where it keeps its spaces.
+// a run of blanks that ends where its line ends becomes a new line ("\n", typeText), as does a word
+// that ends there with the next one straight after it; a run at the end is dropped, and any other
+// blank or run of blanks is one space. Text without "^" is as it was, typed as one-byte text when
+// the script is in English mode (`oneByte`), where it keeps its spaces.
 export function variableText(s, cells = 44, oneByte = false) {
   if (!s.includes('^')) return oneByte && s ? '`' + s.replace(/`/g, '') + '`' : s;
   const width = (c) => { const k = c.codePointAt(0); return k >= 0x2e80 && !(k >= 0xff61 && k <= 0xff9f) ? 2 : 1; };
   let out = '', col = 0;
+  let full = false;       // the line has just been filled to its end by a letter
   for (let k = 0; k < s.length;) {
     const c = s[k];
     if (c === '@' || c === '\\') { out += c; k++; continue; }
     if (c !== '^') {
-      out += c;
+      out += (full ? '\n' : '') + c;
       col += width(c);
+      full = col === cells;
       if (col >= cells) col -= cells;
       k++;
       continue;
     }
+    full = false;
     let e = k;
     while (s[e] === '^') e++;
     const rest = s.slice(e);

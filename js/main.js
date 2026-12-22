@@ -14,10 +14,10 @@ import { ACTIONS, setBindings, bindings, isDefault, names } from './keys.js';
 
 const DATA = 'data/';
 // The story's languages. English is data/script.txt; each other one is data/script-<code>.txt and is
-// offered only where the data holds it (tools/extract.py --ja / --pt / --es / --chs).
+// offered only where the data holds it (tools/extract.py --ja / --pt / --es / --it / --chs / --ru).
 // The opening page names them in full; Settings uses short names to fit its column.
-const LANGUAGES = [['English', 'en'], ['\u65e5\u672c\u8a9e', 'ja'], ['Portugu\u00eas', 'pt'], ['Espa\u00f1ol', 'es'], ['简体中文', 'chs'], ['Русский', 'ru']];
-const SHORT = { en: 'EN', ja: 'JA', pt: 'PT-BR', es: 'ES', chs: '简中', ru: 'RU' };
+const LANGUAGES = [['English', 'en'], ['\u65e5\u672c\u8a9e', 'ja'], ['Portugu\u00eas', 'pt'], ['Espa\u00f1ol', 'es'], ['Italiano', 'it'], ['简体中文', 'chs'], ['Русский', 'ru']];
+const SHORT = { en: 'EN', ja: 'JA', pt: 'PT-BR', es: 'ES', it: 'IT', chs: '简中', ru: 'RU' };
 const scriptOf = (l) => 'script-' + l + '.txt';
 // The story's language that the device or browser asks for: the first of the reader's languages
 // (navigator.languages, most wanted first) that the story has. Any Portuguese is the Brazilian
@@ -37,7 +37,7 @@ function deviceLanguage() {
   }
   return 'en';
 }
-const SWITCH = { en: 'Switch the story to English?', ja: 'Switch the story to Japanese?', pt: 'Switch the story to Portuguese?', es: 'Switch the story to Spanish?', chs: 'Switch the story to Simplified Chinese?', ru: 'Switch the story to Russian?' };
+const SWITCH = { en: 'Switch the story to English?', ja: 'Switch the story to Japanese?', pt: 'Switch the story to Portuguese?', es: 'Switch the story to Spanish?', it: 'Switch the story to Italian?', chs: 'Switch the story to Simplified Chinese?', ru: 'Switch the story to Russian?' };
 
 // What the Japanese script calls its scenes. Each says so in the question it asks before a re-read
 // ("ここは、「学校・昼休み～食堂。…」のシーンです。"): the place before the first "・", then the name.
@@ -71,8 +71,9 @@ function sceneNamesChinese(src) {
 }
 // The same in the Portuguese, Spanish and Russian scripts, which ask as the English one does: Essa cena é
 // "Mansão - Manhã - …", Esta escena es "Mansión - Mañana - …", Это сцена "Школа - Утро.". The place is what
-// comes before the first dash or colon, as the English titles are split.
-const SCENE_IS = { pt: 'Essa cena é', es: 'Esta escena es', ru: 'Эт[ао]\\s+сцена(?:\\s+называется)?(?:\\s*[-–—:])?' };
+// comes before the first dash or colon, as the English titles are split. The Italian one gives the title alone
+// on the line above the question: "Scuola - Mattino: …" / Saltare questa scena?
+const SCENE_IS = { pt: 'Essa cena é', es: 'Esta escena es', it: '`(?=[^\\n]*\\n`Saltare questa scena)', ru: 'Эт[ао]\\s+сцена(?:\\s+называется)?(?:\\s*[-–—:])?' };
 function sceneNamesLatin(src, lead) {
   const out = new Map();
   const re = new RegExp('^[ \\t]*\\*(s\\d+)\\b[^\\n]*\\n(?:(?![ \\t]*\\*)[^\\n]*\\n){0,10}?[^\\n]*?' + lead + '\\s*["“«]([^\\n]*)', 'gim');
@@ -343,7 +344,7 @@ async function boot() {
         ['Saves', 'Twenty slots with a picture and a line of the page, kept in this browser.'],
         ['History', 'Everything read this session, as one scroll.'],
         ['16:9', 'The picture fills a wide screen, with nothing bare at its sides.'],
-        ['Languages', 'The story in English, Japanese, Portuguese, Spanish, Simplified Chinese or Russian.'],
+        ['Languages', 'The story in English, Japanese, Portuguese, Spanish, Italian, Simplified Chinese or Russian.'],
         ['HD pictures', 'The standing pictures and event CGs, enlarged four times so they stay sharp on a large screen.'],
         ['Keys', 'Every key can be changed, in Settings under Controls.'],
         ['Phones', 'Played with the phone on its side, across the whole screen.'],
