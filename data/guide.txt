@@ -32,7 +32,7 @@ Day 3:
 Day 4:
 (01) 1. Go to school.
 (02) 2. To Ciel-senpai's apartment.
-(03) 2. ...Then again, I'd love to drift along.
+(03) 2. ...Then again, I'd love to get swept along.
 (04) 1. I'm eating in the cafeteria!
 (05) 1. Skip class.
 (06) 4. Head into town.
@@ -123,7 +123,7 @@ Day 11:
 (05) 2. No, wait, today's the cultural festival!
 (06) 1. The Dine-and-Dash Café 'Low Kick'
 (07) 3. Second floor, the third-year classrooms.
-(08) 2. For now, just keep strolling, strolling along.
+(08) 2. For now, I'll just keep strolling along.
 
 ---------------------------------------------------------------------------------------
 
@@ -149,7 +149,7 @@ Day 13:
 Day 14:
 (01) 1. Go to school.
 (02) 2. To Ciel-senpai's apartment.
-(03) 2. ...Then again, I'd love to drift along.
+(03) 2. ...Then again, I'd love to get swept along.
 (04) 2. I'm getting Senpai to share hers in the tea room!
 (05) 2. No, I'll be a serious student and go to class.
 (06) 4. Head into town.
@@ -162,7 +162,7 @@ Day 14:
 Day 15:
 (01) 1. Go to school.
 (02) 2. To Ciel-senpai's apartment.
-(03) 1. ...No, I mustn't just drift along.
+(03) 1. ...No, I can't let myself get swept along.
 (04) 3. ...Stop by the courtyard?
 (05) 1. Just the usual classes.
 (06) 3. A modest lunch in the courtyard!
@@ -252,7 +252,7 @@ Day 22:
 
 (KEY 1 FOUND)
 
-(03) 6. Would there be somethin' in Makihisa's room, hmm?
+(03) 6. Is there somethin' in Makihisa's room, hmm?
 
 "Tsukihime, The How and Why!"
 
@@ -267,7 +267,7 @@ Day 23:
 (02) 8. ...I'm bored with the mansion. Out into the world!
 (03) 5. Go to Ciel-senpai's place.
 (04) 2. Nah, leave the studying till tomorrow!
-(05) 2. ...In for a penny, in for my life. I'm with her to the end.
+(05) 2. ...In for a penny, in for a poisoning. I'm with her to the end.
 
 ---------------------------------------------------------------------------------------
 
@@ -341,7 +341,7 @@ Day 29:
 Day 30:
 (01) 2. Spend the day at the mansion.
 (02) 7. Bask in the sun at the detached house.
-(03) 6. Would there be somethin' in Makihisa's room, hmm?
+(03) 6. Is there somethin' in Makihisa's room, hmm?
 
 "Tsukihime, The How and Why!"
 
@@ -367,7 +367,7 @@ General Knowledge
 Tsukihime Main Story
 
 (01) 3. Gold.
-(02) 3. Running away on package tours in the off-season.
+(02) 3. Making a getaway on an off-season package tour.
 (03) 2. Red.
 (04) 3. Asagami Girls' Academy.
 (05) 1. Nero.
