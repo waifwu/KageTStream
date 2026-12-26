@@ -1,0 +1,5 @@
+# Cloudflare Pages rules for single addresses (see README, Search engines).
+#
+# Pages sends every .html address on to the same one without the ending. Google Search Console asks
+# for its file by its full name, so that one is answered where it is asked for.
+/google0f2350a232909af9.html /google0f2350a232909af9 200

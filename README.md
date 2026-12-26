@@ -611,7 +611,9 @@ Settings has the export and import too.
 index.html              the stage: canvas plus the interface's layers; its two marked parts are written by tools/build-site.mjs
 404.html                the site's answer to an unknown address
 _headers                the site's cache rules (Cloudflare Pages)
+_redirects              answers Google's file below under its full name (Cloudflare Pages)
 favicon.ico             the site's icon, drawn by desktop/tools/make-icon.js
+google0f2350a232909af9.html   Google Search Console's proof of who owns the site; without it the site drops out of there
 css/shell.css           the interface's look
 css/share.jpg           the picture a shared link shows, 1200 x 630: the opening page's, with its title
 js/engine.js            script interpreter: parser, variables, control flow, every command
@@ -701,8 +703,8 @@ repository. Every push to `main` builds and publishes to
 * Both are set on the Pages project (dashboard: Workers & Pages → `kagetsu` →
   Settings → Build), not in this repository. A new file at the top level is
   published only once it is added to `tools/build-site.mjs`.
-* Only `index.html`, `favicon.ico`, `404.html`, `_headers`, `css/`, `js/` and
-  `data/` are published, with the pages, `robots.txt` and `sitemap.xml` that
+* Only `index.html`, `favicon.ico`, `404.html`, `_headers`, `_redirects`,
+  Google's file, `css/`, `js/` and `data/` are published, with the pages, `robots.txt` and `sitemap.xml` that
   the build makes. `README.md` and `tools/` stay in the repository.
   (That is why the iPhone Home Screen icon, `css/apple-touch-icon.png`, is kept
   in `css/`: the Android app's icon, its middle three quarters at 180 x 180. An
@@ -759,6 +761,10 @@ node tools/build-site.mjs --out /tmp/site    # the whole site, into an empty fol
 ```
 
 The build stops, and the site stays as it was, if `index.html` is behind.
+The site is a property in Google Search Console, proved by the file
+`google0f2350a232909af9.html`. Google asks for it again from time to time, so it
+and its line in `_redirects` have to stay.
+
 `_headers` keeps `data/` out of search results (`X-Robots-Tag: noindex`): the
 pages are what should be found, not the script and pictures as bare files.
 

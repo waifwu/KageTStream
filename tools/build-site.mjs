@@ -173,7 +173,8 @@ function build(out) {
   if (index !== pageHtml(index, PAGES[0], false)) throw new Error('index.html is behind its texts: run  node tools/build-site.mjs --index');
   if (fs.existsSync(out) && fs.readdirSync(out).length) throw new Error(`${out} is not empty`);
   fs.mkdirSync(out, { recursive: true });
-  for (const f of ['favicon.ico', '404.html', '_headers']) fs.copyFileSync(path.join(root, f), path.join(out, f));
+  // (google….html: Google Search Console's proof of who owns the site. It looks again from time to time, so it stays.)
+  for (const f of ['favicon.ico', '404.html', '_headers', '_redirects', 'google0f2350a232909af9.html']) fs.copyFileSync(path.join(root, f), path.join(out, f));
   // (a copy that shares the original's blocks where the disk can: data/ is some hundreds of MB)
   for (const d of ['css', 'js', 'data']) fs.cpSync(path.join(root, d), path.join(out, d), { recursive: true, mode: fs.constants.COPYFILE_FICLONE });
   for (const page of PAGES) {
