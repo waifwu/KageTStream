@@ -373,6 +373,8 @@ const JA = {
   'Save data': 'セーブデータ',
   'Play': 'プレイ',
   'What this is': 'これは何か',
+  'Kagetsu Tohya (歌月十夜) is a visual novel that TYPE-MOON released in 2001 as a sequel to Tsukihime. Shiki Tohno keeps waking up to the same day, and what he chooses to do with it opens new scenes and side stories, the Ten Nights of Dream among them.':
+    '「歌月十夜」は、TYPE-MOONが2001年に発表した『月姫』の続編にあたるビジュアルノベルです。遠野志貴は同じ一日を何度も迎え、その日の過ごし方によって新しい場面や、「夢十夜」をはじめとする短編が開いていきます。',
   'Kagetsu Tohya, playing in a web browser. A small engine written in JavaScript reads the game’s own script, pictures, sound and music as they are in your copy; nothing in them was rewritten or re-encoded.':
     'ウェブブラウザで動く「歌月十夜」です。JavaScriptで書いた小さなエンジンが、ゲームのスクリプト・画像・効果音・音楽をお手元のままの形で読み込みます。書き換えや再エンコードはしていません。',
   'An unofficial fan project, not affiliated with TYPE-MOON. Please support the official release.': '非公式のファンプロジェクトで、TYPE-MOONとは無関係です。公式の製品を応援してください。',
@@ -798,6 +800,8 @@ const PT = {
   'Save data': 'Dados salvos',
   'Play': 'Jogar',
   'What this is': 'O que é isto',
+  'Kagetsu Tohya (歌月十夜) is a visual novel that TYPE-MOON released in 2001 as a sequel to Tsukihime. Shiki Tohno keeps waking up to the same day, and what he chooses to do with it opens new scenes and side stories, the Ten Nights of Dream among them.':
+    'Kagetsu Tohya (歌月十夜) é uma visual novel que a TYPE-MOON lançou em 2001 como continuação de Tsukihime. Shiki Tohno acorda sempre no mesmo dia, e o que ele decide fazer abre novas cenas e histórias paralelas, entre elas as Dez Noites de Sonhos.',
   'Kagetsu Tohya, playing in a web browser. A small engine written in JavaScript reads the game’s own script, pictures, sound and music as they are in your copy; nothing in them was rewritten or re-encoded.':
     'Kagetsu Tohya rodando em um navegador. Um pequeno motor escrito em JavaScript lê o script, as imagens, os sons e as músicas do próprio jogo do jeito que estão na sua cópia; nada neles foi reescrito ou recodificado.',
   'An unofficial fan project, not affiliated with TYPE-MOON. Please support the official release.': 'Um projeto de fã não oficial, sem vínculo com a TYPE-MOON. Por favor, apoie o lançamento oficial.',
@@ -1229,6 +1233,8 @@ const ES = {
   'Save data': 'Partidas',
   'Play': 'Jugar',
   'What this is': 'Qué es esto',
+  'Kagetsu Tohya (歌月十夜) is a visual novel that TYPE-MOON released in 2001 as a sequel to Tsukihime. Shiki Tohno keeps waking up to the same day, and what he chooses to do with it opens new scenes and side stories, the Ten Nights of Dream among them.':
+    'Kagetsu Tohya (歌月十夜) es una novela visual que TYPE-MOON publicó en 2001 como continuación de Tsukihime. Shiki Tohno despierta siempre en el mismo día, y lo que decide hacer con él abre nuevas escenas e historias paralelas, entre ellas las Diez Noches de Sueño.',
   'Kagetsu Tohya, playing in a web browser. A small engine written in JavaScript reads the game’s own script, pictures, sound and music as they are in your copy; nothing in them was rewritten or re-encoded.':
     'Kagetsu Tohya en un navegador web. Un pequeño motor escrito en JavaScript lee el guion, las imágenes, los sonidos y la música del propio juego tal como están en tu copia; nada se ha reescrito ni recodificado.',
   'An unofficial fan project, not affiliated with TYPE-MOON. Please support the official release.': 'Un proyecto de fans no oficial, sin relación con TYPE-MOON. Por favor, apoya el lanzamiento oficial.',
@@ -1827,6 +1833,8 @@ const RU = {
   'Download': 'Скачать',
   'Play': 'Играть',
   'What this is': 'Что это',
+  'Kagetsu Tohya (歌月十夜) is a visual novel that TYPE-MOON released in 2001 as a sequel to Tsukihime. Shiki Tohno keeps waking up to the same day, and what he chooses to do with it opens new scenes and side stories, the Ten Nights of Dream among them.':
+    'Kagetsu Tohya (歌月十夜): визуальная новелла, которую TYPE-MOON выпустила в 2001 году как продолжение Tsukihime. Шики Тоно снова и снова просыпается в один и тот же день, и от того, как он его проведёт, открываются новые сцены и побочные истории, среди них «Десять ночей грёз».',
   'Kagetsu Tohya, playing in a web browser. A small engine written in JavaScript reads the game’s own script, pictures, sound and music as they are in your copy; nothing in them was rewritten or re-encoded.':
     'Kagetsu Tohya в веб-браузере. Небольшой движок на JavaScript читает сценарий, картинки, звуки и музыку самой игры такими, какие они в вашей копии; ничего в них не переписано и не перекодировано.',
   'An unofficial fan project, not affiliated with TYPE-MOON. Please support the official release.': 'Неофициальный фанатский проект, не связанный с TYPE-MOON. Пожалуйста, поддержите официальный релиз.',

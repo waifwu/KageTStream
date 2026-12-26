@@ -2948,6 +2948,7 @@ export class Shell {
       tab = i;
       plates.forEach((p, k) => p.classList.toggle('on', k === i));
       home.classList.toggle('tabbed', i >= 0);
+      panel.inert = i < 0;
       if (i >= 0) {
         panel.innerHTML = '';
         panel.className = 'hm-panel paper';      // a tab may add a class of its own (Play's hm-play)
@@ -2965,6 +2966,9 @@ export class Shell {
     back.addEventListener('click', () => choose(-1));
     home.addEventListener('click', (e) => { if (e.target === home || e.target === intro) choose(-1); });
     if (open >= 0 && open < tabs.length) choose(open);
+    // The first page (About) stands ready in the closed panel: it is what a search engine, which
+    // chooses no plate, can read of the site.
+    else { tabs[0].build(panel); panel.inert = true; }
     this.fit();
     this.homeKey = (e) => {
       if (e.target && e.target.tagName === 'INPUT') return false;

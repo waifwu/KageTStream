@@ -37,6 +37,11 @@ function deviceLanguage() {
   }
   return 'en';
 }
+// The site has a page for each language (/ja/, /es/, ...: tools/build-site.mjs), the same as the first
+// one but for this mark; elsewhere there is none. Its reader came for that language. Choosing another
+// one, there or in Settings, goes on at the site's first page, which has no language of its own.
+const PAGE_LANG = LANGUAGES.some(([, l]) => l === document.documentElement.dataset.story) ? document.documentElement.dataset.story : '';
+const firstPage = () => (PAGE_LANG ? new URL(document.baseURI).pathname : location.pathname);
 const SWITCH = { en: 'Switch the story to English?', ja: 'Switch the story to Japanese?', pt: 'Switch the story to Portuguese?', es: 'Switch the story to Spanish?', it: 'Switch the story to Italian?', chs: 'Switch the story to Simplified Chinese?', ru: 'Switch the story to Russian?' };
 
 // What the Japanese script calls its scenes. Each says so in the question it asks before a re-read
@@ -229,11 +234,12 @@ async function boot() {
   // A reader who has never chosen a language reads in the one their device or browser is set to.
   // One who has played here before without choosing has been reading in English and keeps it:
   // saved games are each language's own, and theirs are English. Either is kept from then on, as
-  // a choice made on the Play page or in Settings is.
-  if (!settings.lang) {
+  // a choice made on the Play page or in Settings is. A language's own page opens in that language
+  // until something has been played.
+  if (!settings.lang || PAGE_LANG) {
     const kept = storage.exportAll();
     const played = 'global' in kept || Object.keys(kept).some((k) => /(^|:)save\d+$/.test(k));
-    settings.lang = played ? 'en' : deviceLanguage();
+    settings.lang = played ? settings.lang || 'en' : PAGE_LANG || deviceLanguage();
     storage.saveSettings(settings);
   }
   setBindings(settings.keys);      // which key does what (keys.js): the reader's own, or the ones the game comes with
@@ -326,6 +332,7 @@ async function boot() {
   const tabs = [
     { plate: 'About', build(p) {
       h.head(p, 'What this is');
+      h.p(p, 'Kagetsu Tohya (歌月十夜) is a visual novel that TYPE-MOON released in 2001 as a sequel to Tsukihime. Shiki Tohno keeps waking up to the same day, and what he chooses to do with it opens new scenes and side stories, the Ten Nights of Dream among them.');
       h.p(p, 'Kagetsu Tohya, playing in a web browser. A small engine written in JavaScript reads the game’s own script, pictures, sound and music as they are in your copy; nothing in them was rewritten or re-encoded.');
       h.p(p, 'An unofficial fan project, not affiliated with TYPE-MOON. Please support the official release.', 'fine');
       h.link(p, 'The source is on GitHub:', 'github.com/waifwu/KageTStream', 'https://github.com/waifwu/KageTStream');
@@ -401,8 +408,9 @@ async function boot() {
         h.choice(p, 'Language', names, lang, (value) => {
           settings.lang = value;
           storage.saveSettings(settings);
-          location.replace(location.pathname + '#play');
-          location.reload();
+          const page = firstPage();
+          location.replace(page + '#play');
+          if (page === location.pathname) location.reload();      // (only the "#play" changed, which loads nothing)
         });
       }
       // the same switch as Settings > Aspect ratio, here before the game begins
@@ -678,7 +686,7 @@ async function boot() {
         settings.lang = value;
         saveSettings();
         engine.flushGlobals(true);
-        location.href = location.pathname;
+        location.href = firstPage();
         return;
       }
       if (key === 'savefile') {

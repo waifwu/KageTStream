@@ -5,6 +5,11 @@
 # and the script, manifest, guide and the HD pictures' list in data/) changes with a deploy and
 # keeps Pages' default: kept, but checked with the server each time.
 
+# What search engines should list is the pages, not the game's script, pictures and music as bare
+# files. (They may still fetch them: the page needs its picture to be drawn.)
+/data/*
+  X-Robots-Tag: noindex
+
 /data/arc/*
   Cache-Control: public, max-age=31536000, immutable
 

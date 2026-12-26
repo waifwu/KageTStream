@@ -164,6 +164,8 @@ export const CHS = {
   'Unofficial · not affiliated with TYPE-MOON': '非官方作品 · 与 TYPE-MOON 无关联',
   'Loading the game’s script…': '正在加载游戏剧本……', 'Game data not found — see the Play page.': '未找到游戏数据，请查看“游玩”页面。',
   'About': '关于', 'Controls': '操作', 'Save data': '存档数据', 'Play': '游玩', 'What this is': '项目介绍',
+  'Kagetsu Tohya (歌月十夜) is a visual novel that TYPE-MOON released in 2001 as a sequel to Tsukihime. Shiki Tohno keeps waking up to the same day, and what he chooses to do with it opens new scenes and side stories, the Ten Nights of Dream among them.':
+    '《歌月十夜》是 TYPE-MOON 于 2001 年推出的视觉小说，也是《月姬》的续作。远野志贵一次次迎来同一天，而这一天如何度过，会开启新的场景和以《梦十夜》为代表的短篇故事。',
   'Kagetsu Tohya, playing in a web browser. A small engine written in JavaScript reads the game’s own script, pictures, sound and music as they are in your copy; nothing in them was rewritten or re-encoded.': '在浏览器中游玩《歌月十夜》。JavaScript 引擎直接读取游戏的剧本、图片、音效和音乐，无需重写剧情或重新编码影音资源。',
   'An unofficial fan project, not affiliated with TYPE-MOON. Please support the official release.': '这是非官方同人项目，与 TYPE-MOON 无关联。请支持官方作品。',
   'The source is on GitHub:': '源代码位于 GitHub：', 'How it was taken apart': '解析方式',

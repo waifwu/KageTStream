@@ -608,11 +608,12 @@ Settings has the export and import too.
 ## Layout
 
 ```
-index.html              the stage: canvas plus the interface's layers
+index.html              the stage: canvas plus the interface's layers; its two marked parts are written by tools/build-site.mjs
 404.html                the site's answer to an unknown address
 _headers                the site's cache rules (Cloudflare Pages)
 favicon.ico             the site's icon, drawn by desktop/tools/make-icon.js
 css/shell.css           the interface's look
+css/share.jpg           the picture a shared link shows, 1200 x 630: the opening page's, with its title
 js/engine.js            script interpreter: parser, variables, control flow, every command
 js/gfx.js               compositing, alpha-mask sprites, monochrome tint, transition effects
 js/text.js              text window layout (word wrap, glyph positions), page history
@@ -643,6 +644,7 @@ tools/title-preview.html   compare title skies at 4:3 and 16:9 without loading s
 tools/flowchart-preview.html   standalone preview with three simulated days and no save access
 tools/guide-check.mjs   headless test: plays the walkthrough through the real script
 tools/italian-check.mjs the Italian script's letters and daily messages, and the interface's words
+tools/build-site.mjs    makes the site as published: a page for each language, robots.txt, sitemap.xml (see Search engines)
 tools/serve.py          the local server for playing: http.server, telling the browser not to keep stale copies
 tools/hd.py             converts enlarged PNGs of the sprites and CGs into data/hd/ (Settings > HD pictures)
 data/                   extracted game data (generated); data/pt/, data/es/, data/it/, data/chs/, data/ru/ the translations' own pictures and sounds;
@@ -694,13 +696,14 @@ The site is the Cloudflare Pages project `kagetsu`, connected to this
 repository. Every push to `main` builds and publishes to
 <https://kagetsu.pages.dev/>; there is no manual step.
 
-* Build command: `mkdir -p dist && cp index.html favicon.ico 404.html _headers dist/ && cp -R css js data dist/`
+* Build command: `node tools/build-site.mjs`
 * Output directory: `dist`
 * Both are set on the Pages project (dashboard: Workers & Pages → `kagetsu` →
   Settings → Build), not in this repository. A new file at the top level is
-  published only once it is added to the build command there.
+  published only once it is added to `tools/build-site.mjs`.
 * Only `index.html`, `favicon.ico`, `404.html`, `_headers`, `css/`, `js/` and
-  `data/` are published. `README.md` and `tools/` stay in the repository.
+  `data/` are published, with the pages, `robots.txt` and `sitemap.xml` that
+  the build makes. `README.md` and `tools/` stay in the repository.
   (That is why the iPhone Home Screen icon, `css/apple-touch-icon.png`, is kept
   in `css/`: the Android app's icon, its middle three quarters at 180 x 180. An
   iPhone takes the icon when the page is added to the Home Screen, so one added
@@ -734,6 +737,30 @@ repository. Every push to `main` builds and publishes to
 * Pages allows 25 MiB per file and 20,000 files per deployment. The largest
   file here is about 5 MiB. `data/hd/` adds 505 files and about 103 MB to the
   site and to every desktop build.
+
+### Search engines
+
+A search engine lists a page in one language, so each language has an address of
+its own: `/` (English), `/ja/`, `/pt/`, `/es/`, `/it/`, `/zh/` and `/ru/`. They
+are the same page and the same game, and share their saves. Each has its own title,
+description and text, and names the others (`hreflang`). A language's page opens
+in that language until something has been played; after that the reader's own
+choice stands, wherever they come in.
+
+`tools/build-site.mjs` holds those texts and makes the pages, `robots.txt` and
+`sitemap.xml`. The English page's share is kept in `index.html` between the
+`page:head` and `page:text` marks, so the page is whole when it is played from
+this folder too. After changing a text there, or adding or removing a file in
+`js/` (they are preloaded by name):
+
+```bash
+node tools/build-site.mjs --index            # writes the marked parts of index.html
+node tools/build-site.mjs --out /tmp/site    # the whole site, into an empty folder, to look at
+```
+
+The build stops, and the site stays as it was, if `index.html` is behind.
+`_headers` keeps `data/` out of search results (`X-Robots-Tag: noindex`): the
+pages are what should be found, not the script and pictures as bare files.
 
 ## Note
 

@@ -8,10 +8,45 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Kagetsu Tohya</title>
+<!-- page:head (written by tools/build-site.mjs: change it there) -->
+<title>Kagetsu Tohya in English: play in your browser or download</title>
+<meta name="description" content="Unofficial fan port of Kagetsu Tohya, the Tsukihime sequel. Play in the browser with nothing to install, or on Windows, macOS, Linux and Android.">
+<link rel="canonical" href="https://kagetsu.pages.dev/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Kagetsu Tohya">
+<meta property="og:title" content="Kagetsu Tohya in English: play in your browser or download">
+<meta property="og:description" content="Unofficial fan port of Kagetsu Tohya, the Tsukihime sequel. Play in the browser with nothing to install, or on Windows, macOS, Linux and Android.">
+<meta property="og:url" content="https://kagetsu.pages.dev/">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://kagetsu.pages.dev/css/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Kagetsu Tohya, in the browser">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://kagetsu.pages.dev/#site","url":"https://kagetsu.pages.dev/","name":"Kagetsu Tohya in the browser","inLanguage":["en","ja","pt","es","it","zh-Hans","ru"]},{"@type":"VideoGame","@id":"https://kagetsu.pages.dev/#game","url":"https://kagetsu.pages.dev/","name":"Kagetsu Tohya","alternateName":["歌月十夜"],"description":"Unofficial fan port of Kagetsu Tohya, the Tsukihime sequel. Play in the browser with nothing to install, or on Windows, macOS, Linux and Android.","image":"https://kagetsu.pages.dev/css/share.jpg","inLanguage":["en","ja","pt","es","it","zh-Hans","ru"],"genre":"Visual novel","playMode":"https://schema.org/SinglePlayer","contentRating":"18+","applicationCategory":"GameApplication","operatingSystem":"Web browser, Windows, macOS, Linux, Android","isPartOf":{"@id":"https://kagetsu.pages.dev/#site"},"isBasedOn":{"@type":"VideoGame","name":"Kagetsu Tohya","alternateName":"歌月十夜","datePublished":"2001","author":{"@type":"Organization","name":"TYPE-MOON"},"sameAs":["https://en.wikipedia.org/wiki/Kagetsu_Tohya","https://vndb.org/v47"]}}]}</script>
+<!-- the opening page's picture and the scripts, asked for at once rather than when main.js names them -->
+<link rel="preload" as="image" href="data/arc/image/gamestart/load.jpg" fetchpriority="high">
+<link rel="modulepreload" href="js/audio.js">
+<link rel="modulepreload" href="js/engine.js">
+<link rel="modulepreload" href="js/flowchart-model.js">
+<link rel="modulepreload" href="js/flowchart-views.js">
+<link rel="modulepreload" href="js/gfx.js">
+<link rel="modulepreload" href="js/guide.js">
+<link rel="modulepreload" href="js/i18n-chs.js">
+<link rel="modulepreload" href="js/i18n-it.js">
+<link rel="modulepreload" href="js/i18n.js">
+<link rel="modulepreload" href="js/input.js">
+<link rel="modulepreload" href="js/keys.js">
+<link rel="modulepreload" href="js/shell.js">
+<link rel="modulepreload" href="js/skins.js">
+<link rel="modulepreload" href="js/storage.js">
+<link rel="modulepreload" href="js/text.js">
+<link rel="modulepreload" href="js/title-sky.js">
+<link rel="modulepreload" href="js/ui.js">
+<!-- /page:head -->
 <link rel="icon" href="favicon.ico?v=1" sizes="16x16 32x32 48x48 64x64 128x128 256x256">
 <!-- the picture an iPhone gives the page on its Home Screen: the Android app's (android/tools/make_icon.py), 180 x 180.
-     It is in css/ because only what the build command copies is published (README, Deployment). -->
+     It is in css/ because only what tools/build-site.mjs copies is published (README, Deployment). -->
 <link rel="apple-touch-icon" href="css/apple-touch-icon.png">
 <link rel="stylesheet" href="css/shell.css">
 </head>
@@ -41,6 +76,30 @@
   <div id="home"></div>
   <div id="curtain"></div>
 </div>
+<!-- page:text (written by tools/build-site.mjs: change it there) -->
+<noscript>
+<main class="nojs">
+  <h1>Kagetsu Tohya</h1>
+  <p>An unofficial browser port of Kagetsu Tohya, also available to download for Windows, macOS, Linux and Android.</p>
+  <p class="need">The game needs JavaScript. Turn it on in your browser and reload the page.</p>
+  <h2>What this is</h2>
+  <p>Kagetsu Tohya (歌月十夜) is a visual novel that TYPE-MOON released in 2001 as a sequel to Tsukihime. Shiki Tohno keeps waking up to the same day, and what he chooses to do with it opens new scenes and side stories, the Ten Nights of Dream among them.</p>
+  <p>Nothing to install. The game’s files arrive as you play, and the day you are on is saved by itself each time it ends.</p>
+  <h2>What is new here</h2>
+  <ul>
+    <li><b>Languages</b>: The story in English, Japanese, Portuguese, Spanish, Italian, Simplified Chinese or Russian.</li>
+    <li><b>Gallery</b>: In place of End game: the four picture galleries, the flowchart, the guide and a music player.</li>
+    <li><b>Flowchart</b>: Drawn from the script’s own flow and laid out by place and time.</li>
+    <li><b>Guide</b>: Off until you turn it on; it marks the choice to take.</li>
+    <li><b>HD pictures</b>: The standing pictures and event CGs, enlarged four times so they stay sharp on a large screen.</li>
+  </ul>
+  <h2>The game as a program</h2>
+  <p>The same port in a window of its own, with every file inside it: about 380 MB, and it plays with no connection.</p>
+  <p>Every version is on GitHub: <a href="https://github.com/waifwu/KageTStream/releases/latest">github.com/waifwu/KageTStream/releases</a></p>
+  <p class="fine">An unofficial fan project, not affiliated with TYPE-MOON. Please support the official release.</p>
+</main>
+</noscript>
+<!-- /page:text -->
 <input id="import-file" type="file" accept="application/json,.json" hidden>
 <script type="module" src="js/main.js"></script>
 </body>

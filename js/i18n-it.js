@@ -356,6 +356,8 @@ export const IT = {
   'Save data': 'Salvataggi',
   'Play': 'Gioca',
   'What this is': 'Che cos’è',
+  'Kagetsu Tohya (歌月十夜) is a visual novel that TYPE-MOON released in 2001 as a sequel to Tsukihime. Shiki Tohno keeps waking up to the same day, and what he chooses to do with it opens new scenes and side stories, the Ten Nights of Dream among them.':
+    'Kagetsu Tohya (歌月十夜) è una visual novel che TYPE-MOON ha pubblicato nel 2001 come seguito di Tsukihime. Shiki Tohno si risveglia sempre nello stesso giorno, e quello che decide di farne apre nuove scene e storie secondarie, tra cui le Dieci Notti di Sogno.',
   'Kagetsu Tohya, playing in a web browser. A small engine written in JavaScript reads the game’s own script, pictures, sound and music as they are in your copy; nothing in them was rewritten or re-encoded.':
     'Kagetsu Tohya in un browser web. Un piccolo motore scritto in JavaScript legge lo script, le immagini, i suoni e la musica del gioco così come sono nella tua copia; nulla è stato riscritto o ricodificato.',
   'An unofficial fan project, not affiliated with TYPE-MOON. Please support the official release.': 'Un progetto amatoriale non ufficiale, senza alcun legame con TYPE-MOON. Per favore, sostieni l’edizione ufficiale.',

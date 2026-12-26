@@ -1,4 +1,5 @@
 .DS_Store
 desktop/node_modules/
 desktop/dist/
+/dist/
 tools/__pycache__/
