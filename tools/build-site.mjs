@@ -85,6 +85,9 @@ function data(page) {
 function head(page, alternates) {
   const url = SITE + page.dir;
   const alt = t('Kagetsu Tohya') + ', ' + t('in the browser');
+  // Cloudflare Pages also sends the modulepreload lines ahead of the page, as Link headers, and there
+  // they are read from the page's own address, not from its <base>: on /ja/ they name the site's top.
+  const top = page.dir ? '/' : '';
   const modules = fs.readdirSync(path.join(root, 'js')).filter((f) => f.endsWith('.js') && f !== 'main.js').sort();
   return lines([
     `<title>${esc(page.title)}</title>`,
@@ -104,8 +107,8 @@ function head(page, alternates) {
     '<meta name="twitter:card" content="summary_large_image">',
     `<script type="application/ld+json">${JSON.stringify(data(page)).replace(/</g, '\\u003c')}</script>`,
     '<!-- the opening page\'s picture and the scripts, asked for at once rather than when main.js names them -->',
-    '<link rel="preload" as="image" href="data/arc/image/gamestart/load.jpg" fetchpriority="high">',
-    ...modules.map((f) => `<link rel="modulepreload" href="js/${f}">`),
+    `<link rel="preload" as="image" href="${top}data/arc/image/gamestart/load.jpg" fetchpriority="high">`,
+    ...modules.map((f) => `<link rel="modulepreload" href="${top}js/${f}">`),
   ], '');
 }
 
